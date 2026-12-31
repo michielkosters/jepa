@@ -8,6 +8,7 @@
 [![BACE-JEPA CI](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml)
 [![Paper 1: ACE-JEPA](https://img.shields.io/badge/Paper%201-ACE--JEPA%20(MDPs)-00796B.svg)](https://github.com/michielkosters/ace-jepa)
 [![Paper 2: BACE-JEPA](https://img.shields.io/badge/Paper%202-BACE--JEPA%20(POMDPs)-1565C0.svg)](https://github.com/michielkosters/bace-jepa)
+[![Paper 3: Causal-JEPA](https://img.shields.io/badge/Paper%203-Causal--JEPA%20(Unified)-6D28D9.svg)](https://github.com/michielkosters/causal-jepa)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 
 A minimal, mathematically grounded two-paper program targeting the **Predictability–Controllability** and **History–Leakage** dilemmas in **decoder-free, reward-free, slot-free, EMA-free Joint-Embedding Predictive Architectures (JEPAs)**.
@@ -158,6 +159,9 @@ pip install git+https://github.com/michielkosters/ace-jepa.git
 
 # Paper 2 — Partially Observable POMDPs
 pip install git+https://github.com/michielkosters/bace-jepa.git
+
+# Paper 3 — Unified Causal-JEPA (BACE + Cross-Fitted DML Backdoor + Additive CRPS + H-ACE)
+pip install git+https://github.com/michielkosters/causal-jepa.git
 ```
 
 ## Citations
