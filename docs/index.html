@@ -345,9 +345,9 @@
     </header>
 
     <section id="demos">
-      <h2>Live World-Model Showdowns (30 FPS &amp; Real-World Robotics)</h2>
+      <h2>Recorded Demos &amp; Benchmark Visualizations</h2>
       <p class="sec-lead">
-        Every clip below comes directly from our trained models on held-out episodes—zero pixel decoders, zero rewards, zero system-ID labels, and zero EMA. <em>(Clip 1 is a 30-FPS high-res trajectory visualization of our held-out 32×32 RGB POMDP episodes.)</em>
+        All clips below are generated directly from our trained models on held-out episodes, without pixel decoders, rewards, or EMA target networks. <em>(Clip 4 is a 30-FPS trajectory visualization of held-out 32×32 RGB POMDP episodes.)</em>
       </p>
       <div class="video-grid">
         <div class="video-card">
@@ -355,9 +355,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/drone_ring_hunter_30fps.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Flagship · Playable 2D Rocket Drone (30 FPS)</span>
-            <h3>Blindfolded 2D Rocket Drone: 40 vs. 1 Quantum Rings</h3>
-            <p>Exact exported PyTorch weights (<code>drone_weights.json</code>) flying through an opaque Dark Nebula, plasma storm, and mid-flight 2D invisible solar-wind flip (see live <strong>2D Wind ID compass</strong>!). <a href="drone.html"><strong>Play it live at 60 FPS →</strong></a></p>
+            <span class="badge badge-teal">Playable Demo · 2D Rocket Drone (30 FPS)</span>
+            <h3>2D Rocket Drone Under Occlusion &amp; Wind: 40 vs. 1 Rings</h3>
+            <p>Exported PyTorch weights (<code>drone_weights.json</code>) flying through an opaque Dark Nebula, distractor clutter, and a mid-flight 2D wind flip with online wind estimation. <a href="drone.html"><strong>Play in browser (60 FPS) →</strong></a></p>
           </div>
         </div>
 
@@ -366,9 +366,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/robot_arm_30fps.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Playable Demo · Blindfolded Robot Arm (30 FPS)</span>
-            <h3>2-Joint Robot Arm: 9 vs. 0 Grabs Through Camera Blackouts</h3>
-            <p>Real exported PyTorch weights (<code>robot_weights.json</code>). Translucent teal X-Ray Ghost Arm tracks &amp; grabs targets right through pitch-black camera blackouts. <a href="robot.html"><strong>Click to command it live →</strong></a></p>
+            <span class="badge badge-teal">Playable Demo · 2-Joint Robot Arm (30 FPS)</span>
+            <h3>2-Joint Arm Under Camera Blackouts: 9 vs. 0 Grabs</h3>
+            <p>Exported PyTorch weights (<code>robot_weights.json</code>). Translucent teal belief ghost tracks and reaches targets through camera blackouts under unknown joint damping. <a href="robot.html"><strong>Try interactive demo →</strong></a></p>
           </div>
         </div>
 
@@ -377,9 +377,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/asteroids_3way_30fps.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-sky">Paper 1 · 3-Way Tier-2 Killer Asteroid Arena (30 FPS)</span>
+            <span class="badge badge-sky">Paper 1 · 3-Way Asteroid Dodge (30 FPS)</span>
             <h3>LeWM vs. Action-NCE vs. ACE-JEPA (0 vs. 6 vs. 8 Hits)</h3>
-            <p><code>LeWM</code> stares at distractors (8 hits), <code>Action-NCE</code> tracks the ship yet is blind to the killer asteroid (6 hits), while <strong>ACE-JEPA</strong> tracks both (<strong>0 hits</strong> in clip; 7 vs. 19 vs. 24 over 500 steps). <a href="asteroids.html"><strong>Play live at 60 FPS →</strong></a></p>
+            <p><code>LeWM</code> encodes distractors (8 hits), <code>Action-NCE</code> tracks the ship but misses the hazard (6 hits), while <strong>ACE-JEPA</strong> tracks both (0 hits in clip; 7 vs. 19 vs. 24 over 500 steps). <a href="asteroids.html"><strong>Play in browser (60 FPS) →</strong></a></p>
           </div>
         </div>
 
@@ -388,9 +388,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/bace_viral_30fps.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Paper 2 · BACE-JEPA (30 FPS Visualization)</span>
-            <h3>Tracking Behind Solid Walls &amp; Giant Distractors</h3>
-            <p>SOTA <code>RNN-LeWM</code> gets hypnotized by the giant plasma distractor (<strong>1.0%</strong> visual MPC). <strong>BACE-JEPA</strong> stays locked dead-center behind the opaque wall via causal belief (<strong>42.2%</strong> visual MPC vs. <strong>0.5%</strong> <code>Pixel-Recon RSSM</code>).</p>
+            <span class="badge badge-teal">Paper 2 · 32×32 RGB Occlusion Benchmark</span>
+            <h3>Tracking Behind an Opaque Pillar Amid a Moving Distractor</h3>
+            <p><code>RNN-LeWM</code> locks onto the large distractor (<strong>1.0%</strong> visual MPC). <strong>BACE-JEPA</strong> maintains belief behind the pillar (<strong>42.2%</strong> visual MPC vs. <strong>0.5%</strong> for a matched <code>Pixel-Recon RSSM</code>).</p>
           </div>
         </div>
 
@@ -399,9 +399,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/ace-jepa/main/paper/ace_jepa_clear.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-sky">Paper 1 · ACE-JEPA (3D Manipulation)</span>
-            <h3>3D OGBench-Cube Amid Chaotic DAVIS-2017 Videos</h3>
-            <p><code>LeWorldModel</code> fills its latent space with background video (<strong>21.4%</strong> EE MPC). <strong>ACE-JEPA</strong> cancels distractors algebraically per sample, focusing <strong>46.1%</strong> causal attention on the 3D arm &amp; cube (<strong>2.83×</strong> LeWM).</p>
+            <span class="badge badge-sky">Paper 1 · 3D OGBench-Cube + DAVIS-2017</span>
+            <h3>3D Cube Manipulation With Dynamic Video Backgrounds</h3>
+            <p><code>LeWorldModel</code> allocates latent capacity to the background video (<strong>21.4%</strong> EE MPC). <strong>ACE-JEPA</strong> focuses <strong>46.1%</strong> causal attention on the arm &amp; cube (<strong>60.6%</strong> EE MPC; 2.83× LeWM).</p>
           </div>
         </div>
 
@@ -410,9 +410,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/mujoco_davis_demo.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Paper 2 · BACE-JEPA (Hidden Physics)</span>
-            <h3>3D MuJoCo + Unseen DAVIS-2017 + Invisible Torque Bias</h3>
-            <p>Zero-shot closed-loop 3D CEM MPC toward a goal rendered on a <em>different</em> unseen video. <strong>BACE-JEPA</strong> infers the strictly invisible actuator torque bias online (bottom-center compass) while matching the 3D pose.</p>
+            <span class="badge badge-teal">Paper 2 · 3D MuJoCo Swimmer + DAVIS-2017</span>
+            <h3>3D Swimmer With Unseen Video &amp; Hidden Torque Bias</h3>
+            <p>Closed-loop 3D CEM MPC toward a goal rendered on a different unseen video. <strong>BACE-JEPA</strong> estimates the hidden actuator torque bias online (<strong>0.502</strong> R² vs. 0.442 memoryless) with modest MPC gains (1.285 ± 0.262 vs. 1.441 ± 0.301).</p>
           </div>
         </div>
 
@@ -421,9 +421,9 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/neon_arcade_demo.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Out-of-Benchmark · Live Gameplay (30 FPS)</span>
-            <h3>Synthwave Neon Highway + Unseen DAVIS-2017 Sky + Tunnels</h3>
-            <p>Trained purely from 64×64 RGB gameplay frames under invisible crosswind and solid highway overpass tunnels. <strong>BACE-JEPA</strong> achieves <strong>3.4× lower tracking MAE</strong> (<strong>0.16</strong> vs. <code>RNN-LeWM</code> <strong>0.53</strong>) while ignoring the chaotic video sky.</p>
+            <span class="badge badge-teal">Synthetic Visual Demo · 64×64 RGB</span>
+            <h3>Neon Highway With DAVIS-2017 Sky &amp; Overpass Tunnels</h3>
+            <p>Trained from 64×64 RGB frames under hidden crosswind and solid tunnels. <strong>BACE-JEPA</strong> reaches <strong>3.4× lower tracking MAE</strong> (<strong>0.16</strong> vs. <code>RNN-LeWM</code> <strong>0.53</strong>) while filtering out the video sky.</p>
           </div>
         </div>
 
@@ -432,18 +432,18 @@
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/droid_blackout_demo.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Paper 2 · Real-World DROID (224×224)</span>
-            <h3>Real-World Robotics Lab Camera-Blackout Stress Test</h3>
-            <p>Frozen <code>DINOv2-Small</code> on 98 real labs (<code>lerobot/droid_100</code>). Emergent causal attention locks strictly onto the robot arm, and belief memory tracks 7-DoF state through 2-frame blackouts (<strong>3.3×</strong> occluded arm R² over matched recurrent baselines).</p>
+            <span class="badge badge-teal">Paper 2 · DROID 224×224 (Small-Scale Probe)</span>
+            <h3>DROID Camera-Blackout Stress Test (98 Episodes)</h3>
+            <p>Frozen <code>DINOv2-Small</code> on <code>lerobot/droid_100</code>. <strong>BACE-JEPA</strong> improves 2-frame occluded 6-DoF arm R² over matched recurrent baselines (<strong>0.114</strong> vs. 0.035; absolute tracking remains modest at this 98-episode scale).</p>
           </div>
         </div>
       </div>
     </section>
 
     <section id="capability">
-      <h2>The 3-Tier Causal Capability Matrix</h2>
+      <h2>Comparison Summary Across Controlled Benchmarks</h2>
       <p class="sec-lead">
-        <code>BACE-JEPA</code> embeds <code>ACE-JEPA</code>'s memoryless observation encoder <em>y<sub>t</sub></em> inside a 1-line Residual Belief <em>b<sub>t</sub> = [y<sub>t</sub>, m<sub>t</sub>]</em>, preventing catastrophic action-leakage structurally.
+        <code>BACE-JEPA</code> embeds <code>ACE-JEPA</code>'s memoryless observation encoder <em>y<sub>t</sub></em> inside a residual belief <em>b<sub>t</sub> = [y<sub>t</sub>, m<sub>t</sub>]</em> so that future targets remain structurally action-free. Results below summarize our small-scale controlled benchmarks (see papers for exact numbers, seeds, and failure modes).
       </p>
       <div class="table-wrap">
         <table>
@@ -454,125 +454,89 @@
               <th>Tier 2 (Hazards &amp; Contact)</th>
               <th>Tier 3 (Hidden Physics &amp; Occlusion)</th>
               <th>Distractor Rejection</th>
-              <th>Zero Action-Leakage</th>
-              <th>Occluded DROID</th>
+              <th>Action-Leakage Risk</th>
+              <th>Occluded DROID (98 eps)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>LeWM / RNN-LeWM</code> (SIGReg)</td>
-              <td>❌ Shortcut</td>
-              <td>❌ Collapses</td>
-              <td>❌ Distractor memory</td>
-              <td>❌ Fails</td>
-              <td>✅ LeWM / ⚠️ RNN-LeWM leaks <em>a<sub>t</sub></em></td>
-              <td>❌ Weak</td>
+              <td>Predictability shortcut</td>
+              <td>Degrades under clutter</td>
+              <td>Encodes distractors</td>
+              <td>Weak</td>
+              <td>None (LeWM) / Leaks <em>a<sub>t</sub></em> (RNN)</td>
+              <td>0.035 arm R²</td>
             </tr>
             <tr>
               <td><code>Obs / Pixel-Recon RSSM</code></td>
-              <td>⚠️ Area bias</td>
-              <td>❌ Area bias</td>
-              <td>❌ 0.5% RGB MPC</td>
-              <td>❌ Fails</td>
-              <td>✅ Pixel target</td>
-              <td>—</td>
+              <td>Pixel-area bias</td>
+              <td>Pixel-area bias</td>
+              <td>0.5% RGB MPC</td>
+              <td>Weak</td>
+              <td>Pixel target</td>
+              <td>Not tested</td>
             </tr>
             <tr>
               <td><code>Naive-Rec-ACE</code> (<em>b<sub>t</sub>→b<sub>t+k</sub></em>)</td>
-              <td>❌ 99.4% blind</td>
-              <td>❌ Collapses</td>
-              <td>❌ Action-leakage</td>
-              <td>⚠️ Copies <em>a<sub>t</sub></em></td>
-              <td>❌ Catastrophic</td>
-              <td>❌ Weak</td>
+              <td>99.4% obs-blind</td>
+              <td>Collapses</td>
+              <td>Action-leakage trap</td>
+              <td>Copies <em>a<sub>t</sub></em></td>
+              <td>Severe (ActLeak=0.99)</td>
+              <td>0.034 arm R²</td>
             </tr>
             <tr>
               <td><strong>ACE-JEPA</strong> (Paper 1, MDPs)</td>
-              <td>✅ Exact</td>
-              <td>✅ Proven (4.16× Push-T)</td>
-              <td>❌ Memoryless</td>
-              <td>✅ Exact cancel</td>
-              <td>✅ Memoryless</td>
-              <td>❌ Collapses</td>
+              <td>Strong</td>
+              <td>Tested (4.16× Push-T)</td>
+              <td>Memoryless</td>
+              <td>Cancels indep. distractors</td>
+              <td>None (memoryless)</td>
+              <td>-0.009 arm R²</td>
             </tr>
             <tr class="hl-row">
               <td><strong class="win">BACE-JEPA (ACE + Residual Belief)</strong></td>
-              <td class="win">✅ Preserved</td>
-              <td class="win">✅ Inherited via <em>y<sub>t</sub></em></td>
-              <td class="win">✅ Proven (R²(u)=0.951)</td>
-              <td class="win">✅ Exact cancel</td>
-              <td class="win">✅ Structural</td>
-              <td class="win">✅ #1 (3.3× Arm)</td>
+              <td class="win">Preserved via <em>y<sub>t</sub></em></td>
+              <td class="win">Inherited via <em>y<sub>t</sub></em>*</td>
+              <td class="win">Tested (R²(u)=0.951)</td>
+              <td class="win">Cancels indep. distractors</td>
+              <td class="win">Structural (∂y/∂a ≡ 0)</td>
+              <td class="win">0.114 arm R² (3.3× rec.)</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p style="font-size: 13px; color: var(--muted); margin-top: -12px;">
-        <em>Note: BACE-JEPA's 1-line Residual Belief b<sub>t</sub> = [y<sub>t</sub>, m<sub>t</sub>] embeds ACE-JEPA's memoryless observation encoder y<sub>t</sub> directly inside the belief state; Tier-2 exogenous hazards are directly benchmarked in Paper 1 (ACE-JEPA), while Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (BACE-JEPA).</em>
+        <em>*Note: Tier-2 exogenous hazards are benchmarked in Paper 1 (ACE-JEPA); Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (BACE-JEPA). <strong>Scope &amp; Limitations:</strong> All experiments are small-scale (Apple Silicon MPS / single T4, 3–5 seeds, 98 DROID episodes with frozen DINOv2-Small) and self-reported; independent replication and larger-scale closed-loop manipulation benchmarks remain open work.</em>
       </p>
     </section>
 
     <section id="efficiency">
-      <h2>Speed, Footprint &amp; Efficiency</h2>
+      <h2>Small-Model Footprint &amp; Runtime</h2>
       <p class="sec-lead">
-        Because <code>ACE-JEPA</code> and <code>BACE-JEPA</code> drop pixel decoders, EMA target networks, object slots, and autoregressive token generation, they operate strictly in a tiny <strong>8D–256D causal latent space</strong>—making real-time closed-loop control orders of magnitude faster and cheaper than Decision LLMs/VLAs or pixel-diffusion world models.
+        These are compact task-specific world models, not general-purpose foundation models—the takeaway is that dropping pixel decoders and autoregressive token generation keeps latent belief rollouts cheap enough to run locally on a laptop or in a browser tab.
       </p>
       <div class="stat-grid">
         <div class="stat-card">
           <div class="stat-num">0.016 ms</div>
-          <div class="stat-label"><strong>63,160 Hz</strong> belief step on 1 CPU thread (18.6K params · 72.8 KB fp32)</div>
+          <div class="stat-label">Single-thread CPU belief step for an 18.6K-param (73 KB) control model</div>
         </div>
         <div class="stat-card">
           <div class="stat-num">0.058 ms</div>
-          <div class="stat-label"><strong>17,312 Hz</strong> 8-ray H=6 counterfactual imagination rollout on 1 CPU thread</div>
+          <div class="stat-label">8-ray H=6 latent counterfactual rollout on 1 CPU thread (no GPU needed)</div>
         </div>
         <div class="stat-card">
           <div class="stat-num">0.153 ms</div>
-          <div class="stat-label"><strong>6,542 Hz</strong> 64×64 RGB CNN + GRU belief step on laptop Apple Silicon (668K params · 2.55 MB)</div>
+          <div class="stat-label">64×64 RGB CNN + GRU belief step on laptop Apple Silicon (668K params · 2.55 MB)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">2.3 min</div>
-          <div class="stat-label">Full <code>DROID</code> 224×224 training per seed on a single consumer laptop MPS ($0 cloud cluster)</div>
+          <div class="stat-num">~2.3 min</div>
+          <div class="stat-label">98-episode <code>DROID</code> 224×224 training per seed on laptop MPS (frozen DINOv2-Small)</div>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>World-Model / Control Paradigm</th>
-              <th>Typical Model Footprint</th>
-              <th>Control Loop Speed</th>
-              <th>Compute Required</th>
-              <th>Best Role</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Decision LLMs / VLAs</strong> (e.g., 7B–70B tokens)</td>
-              <td>14–140 GB VRAM</td>
-              <td>~1–10 Hz (100–1,000 ms)</td>
-              <td>Datacenter GPU(s)</td>
-              <td>High-level language reasoning &amp; semantic task planning</td>
-            </tr>
-            <tr>
-              <td><strong>Pixel-Diffusion / Pixel-RSSM</strong></td>
-              <td>50 MB – 10+ GB</td>
-              <td>~1–60 Hz (decoder overhead)</td>
-              <td>Dedicated GPU</td>
-              <td>Photorealistic video synthesis; suffers pixel-area distractor bias</td>
-            </tr>
-            <tr class="hl-row">
-              <td><strong class="win">ACE-JEPA / BACE-JEPA (Ours)</strong></td>
-              <td class="win"><strong>73 KB – 2.6 MB</strong> (browser demos: 91–255 KB)</td>
-              <td class="win"><strong>6,500 – 63,000 Hz</strong> (0.016–0.15 ms)</td>
-              <td class="win"><strong>Single CPU thread / laptop MPS</strong></td>
-              <td class="win">Ultra-fast, distractor-proof low-level physics, occlusion tracking &amp; MPC</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p style="font-size: 13px; color: var(--muted); margin-top: -12px;">
-        <em>Honest complementarity: Decision LLMs/VLAs provide open-vocabulary language reasoning and semantic goal specification that a reward-free JEPA does not. The natural stack pairs a slow LLM/VLA planner (~1–5 Hz) for high-level goals with a tiny, distractor-proof BACE-JEPA world model (&gt;1,000 Hz) for real-time physical belief tracking and continuous control.</em>
+      <p style="font-size: 13.5px; color: var(--muted); margin-top: -8px;">
+        <em>Note on VLAs &amp; pixel world models:</em> Vision-Language-Action (VLA) models and pixel-diffusion world models solve a much broader problem (open-vocabulary semantics, photorealistic synthesis) at much higher latency (~1–60 Hz) and memory. Decoder-free latent JEPAs are complementary: a small low-level dynamics/belief module that can run at high control rates underneath higher-level planners.
       </p>
     </section>
 

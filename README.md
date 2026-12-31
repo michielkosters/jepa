@@ -35,17 +35,17 @@ A minimal, mathematically grounded two-paper program targeting the **Predictabil
 
 ---
 
-## At-a-Glance Capability Matrix
+## Comparison Summary Across Controlled Benchmarks
 
-| Method | Tier 1 *(Agent)* | Tier 2 *(Visible Hazards & Contact)* | Tier 3 *(Hidden Physics & Occlusion)* | Distractor Rejection | Zero Action-Leakage | Occluded `DROID` |
+| Method | Tier 1 *(Agent)* | Tier 2 *(Visible Hazards & Contact)* | Tier 3 *(Hidden Physics & Occlusion)* | Distractor Rejection | Action-Leakage Risk | Occluded `DROID` *(98 eps)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`LeWM` / `RNN-LeWM`** *(Forward SIGReg)* | ❌ Predictability shortcut | ❌ Collapses under clutter | ❌ Memory fills with distractors | ❌ Fails | ✅ `LeWM` / ⚠️ `RNN-LeWM` leaks $a_t$ | ❌ Weak |
-| **`Obs / Pixel-Recon RSSM`** *(Decoder)* | ⚠️ Pixel-area bias | ❌ Pixel-area bias | ❌ Collapses under giant distractors | ❌ Fails | ✅ Pixel target | — |
-| **`Naive-Rec-ACE`** *($b_t \to b_{t+k}$)* | ❌ `99.4%` obs-blind | ❌ Collapses | ❌ Action-leakage shortcut | ⚠️ Copies $a_t$ | ❌ Catastrophic leak | ❌ Weak |
-| **[`ACE-JEPA`](https://github.com/michielkosters/ace-jepa)** *(Paper 1, MDPs)* | ✅ Exact recovery | ✅ Proven (`4.16×` Push-T, `100%` Haz.) | ❌ Memoryless (blind behind occluders) | ✅ Exact cancellation | ✅ Memoryless | ❌ Collapses |
-| **[`BACE-JEPA`](https://github.com/michielkosters/bace-jepa)** *(`ACE` + Residual Belief, Paper 2)* | ✅ Preserved via $y_t$ | ✅ Inherited via shared `ACE` $y_t$* | ✅ Proven (`R²(u)=0.951`, `42.2%` RGB MPC) | ✅ Exact history cancel. | ✅ Structural ($\partial y/\partial a \equiv 0$) | ✅ **#1 (`3.3×` Arm)** |
+| **`LeWM` / `RNN-LeWM`** *(Forward SIGReg)* | Predictability shortcut | Degrades under clutter | Encodes distractors | Weak | None (`LeWM`) / Leaks $a_t$ (`RNN`) | `0.035` arm $R^2$ |
+| **`Obs / Pixel-Recon RSSM`** *(Decoder)* | Pixel-area bias | Pixel-area bias | `0.5%` RGB MPC | Weak | Pixel target | Not tested |
+| **`Naive-Rec-ACE`** *($b_t \to b_{t+k}$)* | `99.4%` obs-blind | Collapses | Action-leakage trap | Copies $a_t$ | Severe (`ActLeak=0.99`) | `0.034` arm $R^2$ |
+| **[`ACE-JEPA`](https://github.com/michielkosters/ace-jepa)** *(Paper 1, MDPs)* | Strong | Tested (`4.16×` Push-T, `100%` Haz.) | Memoryless | Cancels indep. distractors | None (memoryless) | `-0.009` arm $R^2$ |
+| **[`BACE-JEPA`](https://github.com/michielkosters/bace-jepa)** *(`ACE` + Residual Belief, Paper 2)* | Preserved via $y_t$ | Inherited via shared $y_t$* | Tested (`R²(u)=0.951`, `42.2%` RGB MPC) | Cancels indep. distractors | Structural ($\partial y/\partial a \equiv 0$) | **`0.114`** arm $R^2$ (`3.3×` rec.) |
 
-*\*`BACE-JEPA`'s 1-line Residual Belief $b_t = [y_t, m_t]$ embeds `ACE-JEPA`'s memoryless observation encoder $y_t$ directly inside the belief state; Tier-2 exogenous hazards are directly benchmarked in Paper 1 (`ACE-JEPA`), while Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (`BACE-JEPA`).*
+*\*Tier-2 exogenous hazards are benchmarked in Paper 1 (`ACE-JEPA`); Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (`BACE-JEPA`). **Scope & Limitations:** All experiments are small-scale (Apple Silicon MPS / single T4, 3–5 seeds, 98 DROID episodes with frozen DINOv2-Small) and self-reported; independent replication and larger-scale closed-loop manipulation benchmarks remain open work.*
 
 ---
 
@@ -137,17 +137,16 @@ loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(
 
 ---
 
-## ⚡ Speed, Footprint & Efficiency (Measured on Consumer Hardware)
+## Small-Model Footprint & Runtime (Measured on Consumer Hardware)
 
-Because `ACE-JEPA` and `BACE-JEPA` eliminate pixel decoders, EMA target networks, object slots, and autoregressive token generation, they run strictly in a compact **8D–256D causal latent space**—giving **100×–10,000× lower latency and memory** than Decision LLMs/VLAs or pixel-diffusion world models for real-time continuous control:
+These are compact, task-specific world models rather than general-purpose foundation models—dropping pixel decoders and autoregressive token generation keeps latent rollouts cheap enough to run locally on a laptop or live in a browser tab:
 
-| Paradigm | Footprint | Control Loop Speed | Hardware | Best Role |
-| :--- | :---: | :---: | :---: | :--- |
-| **Decision LLMs / VLAs** *(7B–70B autoregressive)* | `14–140 GB` VRAM | `~1–10 Hz` (`100–1,000 ms`) | Datacenter GPU(s) | High-level language reasoning & semantic goals |
-| **Pixel-Diffusion / Pixel-RSSM** *(Decoder)* | `50 MB – 10+ GB` | `~1–60 Hz` | Dedicated GPU | Video synthesis (suffers pixel-area distractor bias) |
-| **`ACE-JEPA` / `BACE-JEPA` (Ours, Measured)** | **`73 KB – 2.55 MB`** *(browser demos: `1.4K–5.9K` params)* | **`6,542 – 63,160 Hz`** *(`0.016 ms` CPU belief step; `0.058 ms` 8-ray H=6 rollout; `0.153 ms` 64×64 CNN on MPS)* | **1 CPU thread / laptop MPS** *(full `DROID` 224×224 trains in `~2.3 min`/seed)* | Ultra-fast, distractor-proof low-level physics, occlusion & MPC |
+- **18.6K-param (`73 KB`) control `BACE-JEPA` (1 CPU thread):** `0.016 ms` belief step; `0.058 ms` for an 8-ray $H=6$ counterfactual rollout.
+- **668K-param (`2.55 MB`) `64×64` RGB CNN `BACE-JEPA` (Apple Silicon MPS):** `0.153 ms` per CNN + belief step.
+- **Browser demos:** `1.4K–5.9K` exported float parameters (`91–255 KB` JSON), running live at 60 FPS in plain JS.
+- **Training:** `98`-episode `DROID` `224×224` (frozen `DINOv2-Small`) trains in `~2.3 min`/seed on laptop MPS.
 
-> **Complementary, not competing:** Decision LLMs/VLAs excel at open-vocabulary reasoning and task decomposition; `BACE-JEPA` is the ultra-fast, cheap, distractor-proof physical belief & control loop that runs underneath at kilohertz rates on edge/laptop hardware.
+*(VLAs and pixel-diffusion world models target a much broader problem—open-vocabulary semantics and video synthesis—at higher latency and memory; small decoder-free latent JEPAs are complementary as low-level dynamics/belief modules.)*
 
 ---
 
