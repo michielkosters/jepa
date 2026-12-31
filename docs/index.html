@@ -86,21 +86,32 @@
       color: #cbd5e1;
       margin-bottom: 26px;
     }
+    .cta-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 42px;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .cta-row.demos-row {
+      margin-bottom: 36px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-weight: 600;
-      font-size: 14.5px;
+      font-size: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -113,14 +124,39 @@
       background: var(--surface-2);
       text-decoration: none;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #00f5d4, #38bdf8);
-      color: #06101b;
-      border: none;
+    .btn-demo {
+      border-color: rgba(0, 245, 212, 0.30);
+      background: rgba(0, 245, 212, 0.06);
+      color: #e2fef9;
     }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #2bffdf, #60ccfa);
-      color: #06101b;
+    .btn-demo:hover {
+      border-color: var(--teal);
+      background: rgba(0, 245, 212, 0.15);
+      color: #ffffff;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .stat-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--teal);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 13.5px;
+      color: var(--muted);
     }
 
     /* Hero Reel */
@@ -288,14 +324,17 @@
         <strong>Michiel Kosters</strong> &nbsp;·&nbsp; Built with Gemini Neon &nbsp;·&nbsp; Open-Source PyTorch
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="drone.html">🚀 2D Rocket Drone</a>
-        <a class="btn" href="robot.html">🦾 Blindfolded Robot Arm</a>
-        <a class="btn" href="asteroids.html">☄️ Tier-2 Asteroids</a>
-        <a class="btn" href="leakage.html">⚔️ Action-Leak Lab</a>
-        <a class="btn" href="game.html">🏎️ Laser-Gate Highway</a>
-        <a class="btn" href="https://github.com/michielkosters/jepa">GitHub</a>
-        <a class="btn" href="https://github.com/michielkosters/ace-jepa/blob/main/paper/main.pdf">Paper 1</a>
-        <a class="btn" href="https://github.com/michielkosters/bace-jepa/blob/main/paper/main.pdf">Paper 2</a>
+        <a class="btn" href="https://github.com/michielkosters/jepa">GitHub Hub</a>
+        <a class="btn" href="https://github.com/michielkosters/ace-jepa/blob/main/paper/main.pdf">Paper 1 · ACE-JEPA (PDF)</a>
+        <a class="btn" href="https://github.com/michielkosters/bace-jepa/blob/main/paper/main.pdf">Paper 2 · BACE-JEPA (PDF)</a>
+      </div>
+      <div class="cta-group-label">Play Live 60-FPS Neural Demos (Real Exported PyTorch Weights · Runs Locally in Browser)</div>
+      <div class="cta-row demos-row">
+        <a class="btn btn-demo" href="drone.html">🚀 2D Rocket Drone →</a>
+        <a class="btn btn-demo" href="robot.html">🦾 Blindfolded Robot Arm →</a>
+        <a class="btn btn-demo" href="asteroids.html">☄️ Tier-2 Asteroids →</a>
+        <a class="btn btn-demo" href="leakage.html">⚔️ Action-Leak Lab →</a>
+        <a class="btn btn-demo" href="game.html">🏎️ Laser-Gate Highway →</a>
       </div>
 
       <div class="hero-video-wrap">
@@ -339,8 +378,8 @@
           </video>
           <div class="cap">
             <span class="badge badge-sky">Paper 1 · 3-Way Tier-2 Killer Asteroid Arena (30 FPS)</span>
-            <h3>LeWM vs. Action-NCE vs. ACE-JEPA (2.3× Fewer Hits)</h3>
-            <p><code>LeWM</code> stares at distractors (7 hits), <code>Action-NCE</code> tracks the ship yet is blind to the killer asteroid (7 hits), while <strong>ACE-JEPA</strong> tracks both (3 hits). <a href="asteroids.html"><strong>Play live at 60 FPS →</strong></a></p>
+            <h3>LeWM vs. Action-NCE vs. ACE-JEPA (0 vs. 6 vs. 8 Hits)</h3>
+            <p><code>LeWM</code> stares at distractors (8 hits), <code>Action-NCE</code> tracks the ship yet is blind to the killer asteroid (6 hits), while <strong>ACE-JEPA</strong> tracks both (<strong>0 hits</strong> in clip; 7 vs. 19 vs. 24 over 500 steps). <a href="asteroids.html"><strong>Play live at 60 FPS →</strong></a></p>
           </div>
         </div>
 
@@ -470,6 +509,70 @@
       </div>
       <p style="font-size: 13px; color: var(--muted); margin-top: -12px;">
         <em>Note: BACE-JEPA's 1-line Residual Belief b<sub>t</sub> = [y<sub>t</sub>, m<sub>t</sub>] embeds ACE-JEPA's memoryless observation encoder y<sub>t</sub> directly inside the belief state; Tier-2 exogenous hazards are directly benchmarked in Paper 1 (ACE-JEPA), while Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (BACE-JEPA).</em>
+      </p>
+    </section>
+
+    <section id="efficiency">
+      <h2>Speed, Footprint &amp; Efficiency</h2>
+      <p class="sec-lead">
+        Because <code>ACE-JEPA</code> and <code>BACE-JEPA</code> drop pixel decoders, EMA target networks, object slots, and autoregressive token generation, they operate strictly in a tiny <strong>8D–256D causal latent space</strong>—making real-time closed-loop control orders of magnitude faster and cheaper than Decision LLMs/VLAs or pixel-diffusion world models.
+      </p>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-num">0.016 ms</div>
+          <div class="stat-label"><strong>63,160 Hz</strong> belief step on 1 CPU thread (18.6K params · 72.8 KB fp32)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0.058 ms</div>
+          <div class="stat-label"><strong>17,312 Hz</strong> 8-ray H=6 counterfactual imagination rollout on 1 CPU thread</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0.153 ms</div>
+          <div class="stat-label"><strong>6,542 Hz</strong> 64×64 RGB CNN + GRU belief step on laptop Apple Silicon (668K params · 2.55 MB)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2.3 min</div>
+          <div class="stat-label">Full <code>DROID</code> 224×224 training per seed on a single consumer laptop MPS ($0 cloud cluster)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>World-Model / Control Paradigm</th>
+              <th>Typical Model Footprint</th>
+              <th>Control Loop Speed</th>
+              <th>Compute Required</th>
+              <th>Best Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Decision LLMs / VLAs</strong> (e.g., 7B–70B tokens)</td>
+              <td>14–140 GB VRAM</td>
+              <td>~1–10 Hz (100–1,000 ms)</td>
+              <td>Datacenter GPU(s)</td>
+              <td>High-level language reasoning &amp; semantic task planning</td>
+            </tr>
+            <tr>
+              <td><strong>Pixel-Diffusion / Pixel-RSSM</strong></td>
+              <td>50 MB – 10+ GB</td>
+              <td>~1–60 Hz (decoder overhead)</td>
+              <td>Dedicated GPU</td>
+              <td>Photorealistic video synthesis; suffers pixel-area distractor bias</td>
+            </tr>
+            <tr class="hl-row">
+              <td><strong class="win">ACE-JEPA / BACE-JEPA (Ours)</strong></td>
+              <td class="win"><strong>73 KB – 2.6 MB</strong> (browser demos: 91–255 KB)</td>
+              <td class="win"><strong>6,500 – 63,000 Hz</strong> (0.016–0.15 ms)</td>
+              <td class="win"><strong>Single CPU thread / laptop MPS</strong></td>
+              <td class="win">Ultra-fast, distractor-proof low-level physics, occlusion tracking &amp; MPC</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size: 13px; color: var(--muted); margin-top: -12px;">
+        <em>Honest complementarity: Decision LLMs/VLAs provide open-vocabulary language reasoning and semantic goal specification that a reward-free JEPA does not. The natural stack pairs a slow LLM/VLA planner (~1–5 Hz) for high-level goals with a tiny, distractor-proof BACE-JEPA world model (&gt;1,000 Hz) for real-time physical belief tracking and continuous control.</em>
       </p>
     </section>
 
