@@ -20,11 +20,11 @@ A minimal, mathematically grounded two-paper program targeting the **Predictabil
     </td>
     <td align="center" width="50%">
       <a href="https://github.com/michielkosters/bace-jepa">
-        <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/bace_jepa_demo.gif" width="100%" alt="BACE-JEPA Behind-Pillar Belief Tracking Demo" />
+        <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/mujoco_davis_demo.gif" width="100%" alt="BACE-JEPA 3D MuJoCo + Unseen DAVIS-2017 + Invisible Torque Bias Demo" />
       </a>
       <br />
       <b>Paper 2: <a href="https://github.com/michielkosters/bace-jepa">BACE-JEPA</a> (POMDPs)</b><br />
-      <sub>Live 32×32 RGB behind-pillar belief tracking amid giant distractors</sub>
+      <sub>3D visual MPC + invisible torque bias on unseen DAVIS-2017 (<a href="https://github.com/michielkosters/bace-jepa/blob/main/paper/droid_blackout_demo.mp4">DROID Blackout MP4</a>)</sub>
     </td>
   </tr>
 </table>
