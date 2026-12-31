@@ -207,25 +207,21 @@
           if (keys['arrowup'] || keys['w']) ay += 0.9;
           if (keys['arrowdown'] || keys['s']) ay -= 0.9;
         } else {
-          // Pure representation-only dodge controller: stay near center while actively repelling from decoded asteroid seHat!
+          // Pure belief-only active evasion: thrust away from decoded asteroid seHat + tangent dodge!
           const dx = est.sx - est.ax, dy = est.sy - est.ay;
           const dist = Math.hypot(dx, dy) + 1e-4;
-          const repel = dist < 0.72 ? (0.72 - dist) * 2.8 : 0.0;
-          const tx = -0.35 * est.sx + repel * (dx / dist);
-          const ty = -0.35 * est.sy + repel * (dy / dist);
-          ax = Math.max(-1, Math.min(1, tx));
-          ay = Math.max(-1, Math.min(1, ty));
+          const ux = dx / dist, uy = dy / dist;
+          ax = Math.max(-1, Math.min(1, 2.2 * ux - 0.7 * uy - 0.15 * est.sx));
+          ay = Math.max(-1, Math.min(1, 2.2 * uy + 0.7 * ux - 0.15 * est.sy));
         }
 
-        // Move killer asteroid (homing gently toward center + bouncing off walls)
-        s.se[0] += s.ve[0]; s.se[1] += s.ve[1];
-        if (Math.abs(s.se[0]) > 0.85) s.ve[0] = -s.ve[0];
-        if (Math.abs(s.se[1]) > 0.85) s.ve[1] = -s.ve[1];
-        // Slight steering of asteroid toward ship so sitting still gets crushed!
+        // Killer asteroid actively chases the ship! Being blind to Tier-2 hazard -> smashed!
         const adx = s.sc[0] - s.se[0], ady = s.sc[1] - s.se[1];
         const ad = Math.hypot(adx, ady) + 1e-4;
-        s.ve[0] = Math.max(-0.085, Math.min(0.085, s.ve[0] + 0.004 * (adx / ad)));
-        s.ve[1] = Math.max(-0.085, Math.min(0.085, s.ve[1] + 0.004 * (ady / ad)));
+        s.ve[0] = Math.max(-0.10, Math.min(0.10, 0.88 * s.ve[0] + 0.032 * (adx / ad)));
+        s.ve[1] = Math.max(-0.10, Math.min(0.10, 0.88 * s.ve[1] + 0.032 * (ady / ad)));
+        s.se[0] = Math.max(-0.88, Math.min(0.88, s.se[0] + s.ve[0]));
+        s.se[1] = Math.max(-0.88, Math.min(0.88, s.se[1] + s.ve[1]));
 
         // Move ship
         s.sc[0] = Math.max(-0.90, Math.min(0.90, 0.82 * s.sc[0] + 0.24 * ax));

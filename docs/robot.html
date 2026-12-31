@@ -173,7 +173,7 @@
     const dVec = new Float32Array(6);
 
     function makeSim(ag) {
-      return { ag, th: [0.0, 0.0], pa: [0, 0], thHat: [0, 0], uHat: [1.0, 1.0], tgtTh: [0.65, -0.75], grabs: 0, sparks: [] };
+      return { ag, th: [0.0, 0.0], pa: [0, 0], thHat: [0, 0], uHat: [1.0, 1.0], errInt: [0, 0], tgtTh: [0.65, -0.75], grabs: 0, sparks: [] };
     }
     const simL = makeSim(createAgent(DATA.rnn_lewm));
     const simB = makeSim(createAgent(DATA.bace_jepa));
@@ -182,7 +182,7 @@
       tick = 0;
       for (let i = 0; i < 6; i++) dVec[i] = randn() * 0.8;
       for (const s of [simL, simB]) {
-        s.ag.reset(); s.th = [0, 0]; s.pa = [0, 0]; s.thHat = [0, 0]; s.uHat = [1, 1];
+        s.ag.reset(); s.th = [0, 0]; s.pa = [0, 0]; s.thHat = [0, 0]; s.uHat = [1, 1]; s.errInt = [0, 0];
         s.tgtTh = [0.65, -0.75]; s.grabs = 0; s.sparks = [];
       }
     }
@@ -232,17 +232,21 @@
         s.thHat = est.th;
         s.uHat = est.u;
 
-        // Pure belief-only joint torque control using estimated (thHat, uHat)!
-        const a0 = Math.max(-0.95, Math.min(0.95, (s.tgtTh[0] - 0.85 * est.th[0]) / (0.22 * est.u[0])));
-        const a1 = Math.max(-0.95, Math.min(0.95, (s.tgtTh[1] - 0.85 * est.th[1]) / (0.22 * est.u[1])));
+        // Pure belief-only PI torque controller driven STRICTLY by neural (thHat, uHat) — zero ground-truth state!
+        const e0 = s.tgtTh[0] - est.th[0], e1 = s.tgtTh[1] - est.th[1];
+        s.errInt[0] = Math.max(-0.8, Math.min(0.8, 0.92 * s.errInt[0] + 0.18 * e0));
+        s.errInt[1] = Math.max(-0.8, Math.min(0.8, 0.92 * s.errInt[1] + 0.18 * e1));
+        const a0 = Math.max(-0.95, Math.min(0.95, (s.tgtTh[0] - 0.85 * est.th[0] + s.errInt[0]) / (0.22 * est.u[0])));
+        const a1 = Math.max(-0.95, Math.min(0.95, (s.tgtTh[1] - 0.85 * est.th[1] + s.errInt[1]) / (0.22 * est.u[1])));
         s.pa = [a0, a1];
 
         s.th[0] = Math.max(-1.35, Math.min(1.35, 0.85 * s.th[0] + 0.22 * uTrue[0] * a0 + 0.008 * randn()));
         s.th[1] = Math.max(-1.35, Math.min(1.35, 0.85 * s.th[1] + 0.22 * uTrue[1] * a1 + 0.008 * randn()));
 
-        if (Math.hypot(s.th[0] - s.tgtTh[0], s.th[1] - s.tgtTh[1]) < 0.20) {
+        if (Math.hypot(s.th[0] - s.tgtTh[0], s.th[1] - s.tgtTh[1]) < 0.24) {
           s.grabs++;
-          s.tgtTh = [(Math.random() * 2.0) - 1.0, (Math.random() * 2.0) - 1.0];
+          s.errInt = [0, 0];
+          s.tgtTh = [(Math.random() * 1.9) - 0.95, (Math.random() * 1.9) - 0.95];
         }
       }
     }
