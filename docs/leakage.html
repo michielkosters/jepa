@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Action-Leakage Live Lab — Theorem 1 Interactive Proof (Naive-Rec-ACE vs BACE-JEPA)</title>
+  <meta name="description" content="Interactive Theorem 1 lab: teleport the real state and watch symmetric Naive-Rec-ACE (99.8% action copying) completely ignore observations while BACE-JEPA tracks instantly." />
+  <meta property="og:title" content="Action-Leakage Live Lab — Theorem 1 Interactive Proof" />
+  <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811; --surface: #0d1323; --surface2: #151e34;
+      --border: rgba(148,163,184,0.18); --text: #f8fafc; --muted: #94a3b8;
+      --teal: #00f5d4; --red: #ff3b5c; --orange: #fb923c; --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(251,146,60,0.09), transparent 45%), var(--bg);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px 16px 32px;
+    }
+    .wrap { width: 100%; max-width: 1120px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .topbar h1 {
+      font-size: clamp(1.25rem, 3vw, 1.85rem); font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--orange) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .topbar p { color: var(--muted); font-size: 13.5px; }
+    .nav-links { display: flex; gap: 7px; flex-wrap: wrap; }
+    .nav-btn { padding: 7px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 600; }
+    .nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .nav-btn.cur { background: rgba(251,146,60,0.16); border-color: var(--orange); color: var(--orange); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 15px; margin-bottom: 12px; }
+    .btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn.primary { background: linear-gradient(135deg, var(--orange), var(--red)); color: #fff; border: none; }
+    .btn.teal { background: linear-gradient(135deg, var(--teal), var(--sky)); color: #05101c; border: none; }
+
+    .stage-wrap { border-radius: 16px; overflow: hidden; border: 1px solid rgba(251,146,60,0.3); box-shadow: 0 24px 70px rgba(0,0,0,0.65); background: #050811; cursor: crosshair; }
+    canvas { display: block; width: 100%; height: auto; }
+    .info-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+    .card strong { color: var(--text); }
+    .mono { font-family: 'JetBrains Mono', monospace; color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>⚔️ Action-Leakage Live Lab — Theorem 1 Interactive Proof</h1>
+        <p><strong>Click anywhere or hit Teleport!</strong> Watch symmetric <code>Naive-Rec-ACE</code> (<strong>99.8% action copying</strong>) completely ignore the real world while <code>BACE-JEPA</code> stays 100% observation-grounded.</p>
+      </div>
+      <div class="nav-links">
+        <a class="nav-btn" href="drone.html">🚀 Rocket Drone</a>
+        <a class="nav-btn" href="robot.html">🦾 Robot Arm</a>
+        <a class="nav-btn" href="asteroids.html">☄️ Asteroids</a>
+        <a class="nav-btn cur" href="leakage.html">⚔️ Action-Leak Lab</a>
+        <a class="nav-btn" href="game.html">🏎️ Highway</a>
+        <a class="nav-btn" href="./">← Hub</a>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-tele" class="btn primary">⚡ Teleport Real Object (Watch Naive-Rec Ignore It!)</button>
+      <button id="btn-zero" class="btn teal">🛑 Freeze Actions (a_t = 0) &amp; Move Object</button>
+      <button id="btn-reset" class="btn">↺ Reset</button>
+      <span style="font-size:12.5px;color:var(--orange);font-weight:600;margin-left:auto;">👆 Click anywhere in either box to teleport the white dot!</span>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage" width="1120" height="500"></canvas>
+    </div>
+
+    <div class="info-bar">
+      <div class="card">
+        <strong>The Action-Leakage Shortcut (Theorem 1):</strong> When you apply action-contrast to recurrent targets <code>b_t → b_{t+k}</code>, the GRU ignores pixels/observations and copies actions (<code>R²(a_{t-1}) = 0.998</code>, Jacobian ratio <code>0.037</code>).
+      </div>
+      <div class="card">
+        <strong>Try Clicking "Teleport" or "Freeze Actions":</strong> Because <code>Naive-Rec-ACE</code> only integrates past actions instead of reading observations, teleporting the white dot leaves its orange belief <em>completely frozen in the wrong spot</em>!
+      </div>
+      <div class="card">
+        <strong>BACE-JEPA's Structural Fix:</strong> Decoupling targets to strictly memoryless, action-free <code>y_{t+k} = E_θ(o_{t+k})</code> makes action-leakage algebraically impossible—<code>BACE-JEPA</code> snaps to the teleported dot instantaneously!
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (async function() {
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height, HALF = W / 2;
+
+    const resp = await fetch('assets/leakage_weights.json');
+    const DATA = await resp.json();
+    const Q = DATA.Q;
+
+    const sigmoid = x => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, x))));
+    const tanh = Math.tanh;
+    function matvec(M, v, b) {
+      const out = new Float32Array(M.length);
+      for (let i = 0; i < M.length; i++) {
+        let s = b ? b[i] : 0;
+        const row = M[i];
+        for (let j = 0; j < v.length; j++) s += row[j] * v[j];
+        out[i] = s;
+      }
+      return out;
+    }
+
+    function createAgent(w) {
+      const hidDim = w.is_res ? 16 : 24;
+      return {
+        w, hidDim, h: new Float32Array(hidDim),
+        step(obs12, pa) {
+          const h1 = matvec(w.obs_w1, obs12, w.obs_b1);
+          for (let i = 0; i < h1.length; i++) h1[i] = tanh(h1[i]);
+          const y = matvec(w.obs_w2, h1, w.obs_b2);
+          const inp = new Float32Array(10);
+          for (let i = 0; i < 8; i++) inp[i] = y[i];
+          inp[8] = pa[0]; inp[9] = pa[1];
+          const gi = matvec(w.gru_w_ih, inp, w.gru_b_ih);
+          const gh = matvec(w.gru_w_hh, this.h, w.gru_b_hh);
+          const hNew = new Float32Array(hidDim);
+          for (let i = 0; i < hidDim; i++) {
+            const r = sigmoid(gi[i] + gh[i]), z = sigmoid(gi[hidDim + i] + gh[hidDim + i]);
+            hNew[i] = (1 - z) * tanh(gi[2 * hidDim + i] + r * gh[2 * hidDim + i]) + z * this.h[i];
+          }
+          this.h = hNew;
+          const b = new Float32Array(24);
+          if (w.is_res) {
+            for (let i = 0; i < 8; i++) b[i] = y[i];
+            for (let i = 0; i < 16; i++) b[8 + i] = hNew[i];
+          } else {
+            for (let i = 0; i < 24; i++) b[i] = hNew[i];
+          }
+          let xh = w.probe_b[0], yh = w.probe_b[1];
+          for (let i = 0; i < 24; i++) { xh += b[i] * w.probe_w[i][0]; yh += b[i] * w.probe_w[i][1]; }
+          return [Math.max(-1.25, Math.min(1.25, xh)), Math.max(-1.25, Math.min(1.25, yh))];
+        },
+        reset() { this.h = new Float32Array(hidDim); }
+      };
+    }
+
+    function randn() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+    const agNaive = createAgent(DATA.naive_rec_ace);
+    const agBace = createAgent(DATA.bace_jepa);
+    let pos = [0.0, 0.0], pa = [0.0, 0.0], freezeActs = false;
+    let pNaive = [0, 0], pBace = [0, 0], tStep = 0;
+    const dVec = new Float32Array(6);
+
+    function resetAll() {
+      pos = [0, 0]; pa = [0, 0]; freezeActs = false; tStep = 0;
+      agNaive.reset(); agBace.reset();
+      for (let i = 0; i < 6; i++) dVec[i] = randn() * 0.8;
+    }
+    resetAll();
+
+    document.getElementById('btn-tele').onclick = () => {
+      pos = [(Math.random() > 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.35), (Math.random() > 0.5 ? 1 : -1) * (0.65 + Math.random() * 0.35)];
+    };
+    const btnZ = document.getElementById('btn-zero');
+    btnZ.onclick = () => {
+      freezeActs = !freezeActs;
+      btnZ.textContent = freezeActs ? '▶ Resume Actions' : '🛑 Freeze Actions (a_t = 0) & Move Object';
+      if (freezeActs) pos = [0.85, -0.75];
+    };
+    document.getElementById('btn-reset').onclick = resetAll;
+
+    canvas.addEventListener('click', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (W / rect.width);
+      const my = (e.clientY - rect.top) * (H / rect.height);
+      const pw = HALF - 16, ph = H - 16, pad = 42;
+      const lx = (mx % HALF) - 8, ly = my - 8;
+      const wx = ((lx - pad) / (pw - 2 * pad)) * 2.4 - 1.2;
+      const wy = (1 - (ly - pad) / (ph - 2 * pad)) * 2.4 - 1.2;
+      pos = [Math.max(-1.15, Math.min(1.15, wx)), Math.max(-1.15, Math.min(1.15, wy))];
+    });
+
+    function stepPhysics() {
+      tStep++;
+      for (let i = 0; i < 6; i++) dVec[i] = 0.985 * dVec[i] + 0.16 * randn();
+      const raw = new Float32Array(12);
+      raw[0] = pos[0]; raw[1] = pos[1];
+      for (let i = 0; i < 6; i++) raw[2 + i] = 3.5 * dVec[i];
+      const obs = matvec(Q, raw, null);
+      pNaive = agNaive.step(obs, pa);
+      pBace = agBace.step(obs, pa);
+
+      if (freezeActs) {
+        pa = [0, 0];
+        // Slowly orbit real object while actions are 0 -> Naive-Rec-ACE is completely blind to it!
+        pos = [0.82 * Math.cos(tStep * 0.12), 0.82 * Math.sin(tStep * 0.12)];
+      } else {
+        pa = [0.75 * Math.sin(tStep * 0.18), 0.75 * Math.cos(tStep * 0.14)];
+        pos = [
+          Math.max(-1.1, Math.min(1.1, 0.85 * pos[0] + 0.22 * pa[0])),
+          Math.max(-1.1, Math.min(1.1, 0.85 * pos[1] + 0.22 * pa[1])),
+        ];
+      }
+    }
+
+    function drawPanel(xOff, pred, isOurs, m) {
+      const accent = isOurs ? '#00f5d4' : '#fb923c';
+      const pw = HALF - 16, ph = H - 16, pad = 42;
+      const toPx = (wx, wy) => [pad + ((wx + 1.2) / 2.4) * (pw - 2 * pad), pad + (1 - (wy + 1.2) / 2.4) * (ph - 2 * pad)];
+
+      ctx.save();
+      ctx.translate(xOff + 8, 8);
+      ctx.beginPath(); ctx.roundRect(0, 0, pw, ph, 14); ctx.clip();
+      ctx.fillStyle = '#070b17'; ctx.fillRect(0, 0, pw, ph);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(30,41,59,0.55)'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < pw; gx += 42) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ph); ctx.stroke(); }
+      for (let gy = 0; gy < ph; gy += 42) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(pw, gy); ctx.stroke(); }
+
+      const [tx, ty] = toPx(pos[0], pos[1]);
+      const [px, py] = toPx(pred[0], pred[1]);
+      const err = Math.hypot(pos[0] - pred[0], pos[1] - pred[1]);
+
+      // Error laser tether
+      if (err > 0.12) {
+        ctx.strokeStyle = isOurs ? 'rgba(0,245,212,0.5)' : 'rgba(255,59,92,0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(px, py); ctx.stroke();
+      }
+
+      // True World Object (bright white)
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(tx, ty, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+      ctx.fillText('REAL OBJECT', tx, ty + 24);
+
+      // Decoded Belief Reticle
+      ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.shadowColor = accent; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(px, py, 19, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = accent; ctx.font = '700 11px Inter';
+      ctx.fillText(isOurs ? 'BACE BELIEF' : 'NAIVE BELIEF (BLIND)', px, py - 26);
+
+      // Header Pill
+      ctx.fillStyle = 'rgba(7,11,22,0.88)'; ctx.strokeStyle = accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(12, 12, pw - 24, 44, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter'; ctx.textAlign = 'left';
+      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (b_t → y_{t+k})' : 'NAIVE-REC-ACE (b_t → b_{t+k})', 24, 39);
+      ctx.fillStyle = accent; ctx.font = '800 14px JetBrains Mono'; ctx.textAlign = 'right';
+      ctx.fillText(`ERR: ${err.toFixed(2)}`, pw - 24, 39);
+
+      // Bottom Metrics Bar (Real Jacobian Ratio & Action Leakage R2!)
+      ctx.fillStyle = 'rgba(7,11,22,0.88)'; ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(12, ph - 44, pw - 24, 32, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px JetBrains Mono'; ctx.textAlign = 'center';
+      ctx.fillText(`Action-Leak R²(a): ${m.r2_act.toFixed(3)}   |   Jac ||∂b/∂o||/||∂b/∂a||: ${m.jac.toFixed(3)}`, pw / 2, ph - 24);
+
+      ctx.strokeStyle = accent; ctx.lineWidth = isOurs ? 3 : 2;
+      ctx.beginPath(); ctx.roundRect(1, 1, pw - 2, ph - 2, 14); ctx.stroke();
+      ctx.restore();
+    }
+
+    let accum = 0, lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 15) { stepPhysics(); accum -= 1 / 15; }
+      ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+      drawPanel(0, pNaive, false, DATA.naive_rec_ace.metrics);
+      drawPanel(HALF, pBace, true, DATA.bace_jepa.metrics);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

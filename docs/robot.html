@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blindfolded 2-Joint Robot Arm — Real BACE-JEPA Invisible Payload Demo</title>
+  <meta name="description" content="Click anywhere to command a 2-joint robotic arm powered by real PyTorch BACE-JEPA vs SOTA RNN-LeWM weights under invisible payload changes and camera blackouts." />
+  <meta property="og:title" content="Blindfolded 2-Joint Robot Arm — Real BACE-JEPA Neural Demo" />
+  <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811; --surface: #0d1323; --surface2: #151e34;
+      --border: rgba(148,163,184,0.18); --text: #f8fafc; --muted: #94a3b8;
+      --teal: #00f5d4; --red: #ff3b5c; --gold: #facc15; --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(0,245,212,0.09), transparent 45%), var(--bg);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px 16px 32px;
+    }
+    .wrap { width: 100%; max-width: 1120px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .topbar h1 {
+      font-size: clamp(1.25rem, 3vw, 1.85rem); font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .topbar p { color: var(--muted); font-size: 13.5px; }
+    .nav-links { display: flex; gap: 7px; flex-wrap: wrap; }
+    .nav-btn { padding: 7px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 12.5px; font-weight: 600; }
+    .nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .nav-btn.cur { background: rgba(0,245,212,0.14); border-color: var(--teal); color: var(--teal); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 15px; margin-bottom: 12px; }
+    .btn { padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn.active { background: linear-gradient(135deg, var(--teal), var(--sky)); color: #05101c; border-color: transparent; }
+    .btn.danger.active { background: var(--red); color: #fff; }
+    .slider-group { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .slider-group input[type=range] { width: 92px; accent-color: var(--teal); }
+    .val-tag { font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 12px; min-width: 40px; }
+
+    .stage-wrap { border-radius: 16px; overflow: hidden; border: 1px solid rgba(0,245,212,0.3); box-shadow: 0 24px 70px rgba(0,0,0,0.65); background: #050811; cursor: crosshair; }
+    canvas { display: block; width: 100%; height: auto; }
+    .info-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+    .card strong { color: var(--text); }
+    .mono { font-family: 'JetBrains Mono', monospace; color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>🦾 Blindfolded 2-Joint Robot Arm — Invisible Payload &amp; Blackouts</h1>
+        <p><strong>Click anywhere in either workspace to place a glowing target!</strong> Both arms run real PyTorch weights (<code>robot_weights.json</code>) under invisible actuator gain &amp; camera blackouts.</p>
+      </div>
+      <div class="nav-links">
+        <a class="nav-btn" href="drone.html">🚀 Rocket Drone</a>
+        <a class="nav-btn cur" href="robot.html">🦾 Robot Arm</a>
+        <a class="nav-btn" href="asteroids.html">☄️ Asteroids</a>
+        <a class="nav-btn" href="leakage.html">⚔️ Action-Leak Lab</a>
+        <a class="nav-btn" href="game.html">🏎️ Highway</a>
+        <a class="nav-btn" href="./">← Hub</a>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-payload" class="btn active">🏋️ Swap Invisible Payload (u₁, u₂)</button>
+      <button id="btn-blk" class="btn danger">📷 Force Camera Blackout: OFF</button>
+      <button id="btn-reset" class="btn">↺ Reset</button>
+      <div class="slider-group">
+        <span>Background Clutter</span>
+        <input id="sl-dist" type="range" min="0" max="1.5" step="0.1" value="1.0" />
+        <span id="val-dist" class="val-tag">100%</span>
+      </div>
+      <span style="font-size:12.5px;color:var(--teal);font-weight:600;margin-left:auto;">👆 Tip: Click anywhere on canvas to move the target orb!</span>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage" width="1120" height="540"></canvas>
+    </div>
+
+    <div class="info-bar">
+      <div class="card">
+        <strong>Invisible Tier-3 Payload Gain:</strong> Clicking <strong>Swap Invisible Payload</strong> changes the robot's joint strength <code>u = [u₁, u₂] ∈ [0.4, 1.8]²</code> with <em>zero visual change</em>. Watch BACE-JEPA's gain bars lock onto the true hidden weight online!
+      </div>
+      <div class="card">
+        <strong>X-Ray Ghost Arm Through Blackouts:</strong> Every few seconds (or when you click <strong>Force Camera Blackout</strong>), the camera goes pitch black—<code>BACE-JEPA</code>'s translucent teal ghost arm keeps tracking &amp; reaching smoothly!
+      </div>
+      <div class="card">
+        <strong>Zero Ground-Truth State in Controller:</strong> Both arms run the exact same belief-only inverse-kinematics controller driven strictly by their neural estimates <code>(θ̂, û)</code>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (async function() {
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height, HALF = W / 2;
+
+    const resp = await fetch('assets/robot_weights.json');
+    const DATA = await resp.json();
+    const Q = DATA.Q;
+
+    const sigmoid = x => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, x))));
+    const tanh = Math.tanh;
+    function matvec(M, v, b) {
+      const out = new Float32Array(M.length);
+      for (let i = 0; i < M.length; i++) {
+        let s = b ? b[i] : 0;
+        const row = M[i];
+        for (let j = 0; j < v.length; j++) s += row[j] * v[j];
+        out[i] = s;
+      }
+      return out;
+    }
+
+    function createAgent(w) {
+      return {
+        w, h: new Float32Array(16),
+        step(obs12, pa) {
+          const h1 = matvec(w.obs_w1, obs12, w.obs_b1);
+          for (let i = 0; i < h1.length; i++) h1[i] = tanh(h1[i]);
+          const y = matvec(w.obs_w2, h1, w.obs_b2);
+          const inp = new Float32Array(10);
+          for (let i = 0; i < 8; i++) inp[i] = y[i];
+          inp[8] = pa[0]; inp[9] = pa[1];
+          const gi = matvec(w.gru_w_ih, inp, w.gru_b_ih);
+          const gh = matvec(w.gru_w_hh, this.h, w.gru_b_hh);
+          const hNew = new Float32Array(16);
+          for (let i = 0; i < 16; i++) {
+            const r = sigmoid(gi[i] + gh[i]), z = sigmoid(gi[16 + i] + gh[16 + i]);
+            hNew[i] = (1 - z) * tanh(gi[32 + i] + r * gh[32 + i]) + z * this.h[i];
+          }
+          this.h = hNew;
+          const b = new Float32Array(24);
+          for (let i = 0; i < 8; i++) b[i] = y[i];
+          for (let i = 0; i < 16; i++) b[8 + i] = hNew[i];
+          const out = new Float32Array(4);
+          for (let k = 0; k < 4; k++) {
+            let s = w.probe_b[k];
+            for (let i = 0; i < 24; i++) s += b[i] * w.probe_w[i][k];
+            out[k] = s;
+          }
+          return {
+            th: [Math.max(-1.4, Math.min(1.4, out[0])), Math.max(-1.4, Math.min(1.4, out[1]))],
+            u: [Math.max(0.3, Math.min(2.0, out[2])), Math.max(0.3, Math.min(2.0, out[3]))],
+          };
+        },
+        reset() { this.h = new Float32Array(16); }
+      };
+    }
+
+    function randn() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+    // 2-Link Forward Kinematics (base at bottom-center of panel, link lengths L1=140, L2=125)
+    const L1 = 142, L2 = 128;
+    function fk(th1, th2, baseX, baseY) {
+      const a1 = -Math.PI / 2 + th1;
+      const j1x = baseX + L1 * Math.cos(a1), j1y = baseY + L1 * Math.sin(a1);
+      const a2 = a1 + th2;
+      const eex = j1x + L2 * Math.cos(a2), eey = j1y + L2 * Math.sin(a2);
+      return { j1x, j1y, eex, eey };
+    }
+
+    let uTrue = [1.55, 0.52]; // Heavy/asymmetric invisible payload!
+    let forceBlk = false, distScale = 1.0, tick = 0;
+    const dVec = new Float32Array(6);
+
+    function makeSim(ag) {
+      return { ag, th: [0.0, 0.0], pa: [0, 0], thHat: [0, 0], uHat: [1.0, 1.0], tgtTh: [0.65, -0.75], grabs: 0, sparks: [] };
+    }
+    const simL = makeSim(createAgent(DATA.rnn_lewm));
+    const simB = makeSim(createAgent(DATA.bace_jepa));
+
+    function resetAll() {
+      tick = 0;
+      for (let i = 0; i < 6; i++) dVec[i] = randn() * 0.8;
+      for (const s of [simL, simB]) {
+        s.ag.reset(); s.th = [0, 0]; s.pa = [0, 0]; s.thHat = [0, 0]; s.uHat = [1, 1];
+        s.tgtTh = [0.65, -0.75]; s.grabs = 0; s.sparks = [];
+      }
+    }
+    resetAll();
+
+    document.getElementById('btn-payload').onclick = () => {
+      uTrue = [0.45 + Math.random() * 1.30, 0.45 + Math.random() * 1.30];
+    };
+    const btnBlk = document.getElementById('btn-blk');
+    btnBlk.onclick = () => {
+      forceBlk = !forceBlk;
+      btnBlk.classList.toggle('active', forceBlk);
+      btnBlk.textContent = forceBlk ? '📷 Force Camera Blackout: ON' : '📷 Force Camera Blackout: OFF';
+    };
+    document.getElementById('btn-reset').onclick = resetAll;
+    document.getElementById('sl-dist').oninput = e => {
+      distScale = parseFloat(e.target.value);
+      document.getElementById('val-dist').textContent = Math.round(distScale * 100) + '%';
+    };
+
+    // Click anywhere on canvas -> analytic 2-link IK sets target joint angles!
+    canvas.addEventListener('click', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (W / rect.width);
+      const my = (e.clientY - rect.top) * (H / rect.height);
+      const localX = (mx % HALF) - 8;
+      const baseX = (HALF - 16) / 2, baseY = (H - 16) - 62;
+      const dx = localX - baseX, dy = (my - 8) - baseY;
+      const dist = Math.max(45, Math.min(L1 + L2 - 12, Math.hypot(dx, dy)));
+      const cos2 = Math.max(-0.98, Math.min(0.98, (dist * dist - L1 * L1 - L2 * L2) / (2 * L1 * L2)));
+      const th2 = Math.max(-1.2, Math.min(1.2, Math.acos(cos2) * (dx >= 0 ? 1 : -1)));
+      const baseAng = Math.atan2(dy, dx) + Math.PI / 2;
+      const th1 = Math.max(-1.2, Math.min(1.2, baseAng - Math.atan2(L2 * Math.sin(th2), L1 + L2 * Math.cos(th2))));
+      for (const s of [simL, simB]) s.tgtTh = [th1, th2];
+    });
+
+    function stepPhysics() {
+      tick++;
+      const isBlk = forceBlk || ((tick % 80) >= 52 && (tick % 80) < 62);
+      for (let i = 0; i < 6; i++) dVec[i] = 0.985 * dVec[i] + 0.16 * randn();
+
+      for (const s of [simL, simB]) {
+        const raw = new Float32Array(12);
+        if (!isBlk) { raw[0] = s.th[0]; raw[1] = s.th[1]; }
+        for (let i = 0; i < 6; i++) raw[2 + i] = 3.5 * distScale * dVec[i];
+        const est = s.ag.step(matvec(Q, raw, null), s.pa);
+        s.thHat = est.th;
+        s.uHat = est.u;
+
+        // Pure belief-only joint torque control using estimated (thHat, uHat)!
+        const a0 = Math.max(-0.95, Math.min(0.95, (s.tgtTh[0] - 0.85 * est.th[0]) / (0.22 * est.u[0])));
+        const a1 = Math.max(-0.95, Math.min(0.95, (s.tgtTh[1] - 0.85 * est.th[1]) / (0.22 * est.u[1])));
+        s.pa = [a0, a1];
+
+        s.th[0] = Math.max(-1.35, Math.min(1.35, 0.85 * s.th[0] + 0.22 * uTrue[0] * a0 + 0.008 * randn()));
+        s.th[1] = Math.max(-1.35, Math.min(1.35, 0.85 * s.th[1] + 0.22 * uTrue[1] * a1 + 0.008 * randn()));
+
+        if (Math.hypot(s.th[0] - s.tgtTh[0], s.th[1] - s.tgtTh[1]) < 0.20) {
+          s.grabs++;
+          s.tgtTh = [(Math.random() * 2.0) - 1.0, (Math.random() * 2.0) - 1.0];
+        }
+      }
+    }
+
+    function drawArm(baseX, baseY, th1, th2, strokeCol, fillCol, alpha, dashed) {
+      const { j1x, j1y, eex, eey } = fk(th1, th2, baseX, baseY);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (dashed) ctx.setLineDash([6, 5]);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = strokeCol; ctx.lineWidth = dashed ? 5 : 14;
+      ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(j1x, j1y); ctx.lineTo(eex, eey); ctx.stroke();
+      ctx.setLineDash([]);
+      // Joints
+      for (const [jx, jy, jr] of [[baseX, baseY, 12], [j1x, j1y, 9], [eex, eey, 8]]) {
+        ctx.fillStyle = fillCol; ctx.strokeStyle = strokeCol; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(jx, jy, jr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPanel(xOff, s, isOurs, isBlk, nowSec) {
+      const accent = isOurs ? '#00f5d4' : '#ff3b5c';
+      const pw = HALF - 16, ph = H - 16;
+      const baseX = pw / 2, baseY = ph - 62;
+
+      ctx.save();
+      ctx.translate(xOff + 8, 8);
+      ctx.beginPath(); ctx.roundRect(0, 0, pw, ph, 14); ctx.clip();
+
+      ctx.fillStyle = '#080c18'; ctx.fillRect(0, 0, pw, ph);
+      // Lab grid
+      ctx.strokeStyle = 'rgba(30,41,59,0.55)'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < pw; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ph); ctx.stroke(); }
+      for (let gy = 0; gy < ph; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(pw, gy); ctx.stroke(); }
+
+      // Background clutter plasma storm
+      if (distScale > 0.05 && !isBlk) {
+        for (let k = 0; k < 3; k++) {
+          const ox = pw * 0.5 + Math.tanh(dVec[k * 2] * 0.55) * (pw * 0.36);
+          const oy = ph * 0.42 + Math.tanh(dVec[k * 2 + 1] * 0.55) * (ph * 0.28);
+          const r = (26 + k * 9) * distScale;
+          const g = ctx.createRadialGradient(ox, oy, 2, ox, oy, r * 1.9);
+          g.addColorStop(0, 'rgba(244,114,182,0.62)'); g.addColorStop(0.5, 'rgba(168,85,247,0.32)'); g.addColorStop(1, 'rgba(168,85,247,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, r * 1.9, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Target orb in workspace
+      const tgt = fk(s.tgtTh[0], s.tgtTh[1], baseX, baseY);
+      const pulse = 15 + 3 * Math.sin(nowSec * 7);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(tgt.eex, tgt.eey, pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Real Robot Arm (hidden during camera blackout!)
+      if (!isBlk) {
+        drawArm(baseX, baseY, s.th[0], s.th[1], '#cbd5e1', '#0f172a', 0.95, false);
+      } else {
+        ctx.fillStyle = 'rgba(6, 9, 18, 0.86)';
+        ctx.fillRect(0, 62, pw, ph - 62);
+        ctx.fillStyle = '#ff3b5c'; ctx.font = '800 14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('📷 CAMERA BLACKOUT — 0 PIXELS VISIBLE', pw / 2, 92);
+        // Faint dashed outline of true hidden arm
+        drawArm(baseX, baseY, s.th[0], s.th[1], 'rgba(255,255,255,0.32)', 'rgba(15,23,42,0.3)', 0.9, true);
+      }
+
+      // Translucent Neural Belief X-Ray Ghost Arm (thHat from real PyTorch GRU!)
+      drawArm(baseX, baseY, s.thHat[0], s.thHat[1], accent, '#080c18', 0.82, true);
+
+      // Top HUD pill
+      ctx.fillStyle = 'rgba(8,11,22,0.88)'; ctx.strokeStyle = accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(12, 12, pw - 24, 44, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter'; ctx.textAlign = 'left';
+      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (X-Ray Belief Arm)' : 'SOTA: RNN-LeWM (SIGReg)', 24, 39);
+      ctx.fillStyle = '#facc15'; ctx.font = '800 15px JetBrains Mono'; ctx.textAlign = 'right';
+      ctx.fillText(`★ ${s.grabs} GRABS`, pw - 24, 39);
+
+      // Bottom-left Invisible Payload Gain Gauges (True u vs Estimated uHat!)
+      ctx.fillStyle = 'rgba(8,11,22,0.86)'; ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(14, ph - 52, 240, 38, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11.5px JetBrains Mono'; ctx.textAlign = 'left';
+      ctx.fillText(`True Payload u: [${uTrue[0].toFixed(2)}, ${uTrue[1].toFixed(2)}]`, 22, ph - 36);
+      ctx.fillStyle = accent;
+      ctx.fillText(`Est. Payload û: [${s.uHat[0].toFixed(2)}, ${s.uHat[1].toFixed(2)}]`, 22, ph - 20);
+
+      ctx.strokeStyle = accent; ctx.lineWidth = isOurs ? 3 : 2;
+      ctx.beginPath(); ctx.roundRect(1, 1, pw - 2, ph - 2, 14); ctx.stroke();
+      ctx.restore();
+    }
+
+    let accum = 0, lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now; accum += dt;
+      while (accum >= 1 / 15) { stepPhysics(); accum -= 1 / 15; }
+      const isBlk = forceBlk || ((tick % 80) >= 52 && (tick % 80) < 62);
+      ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+      drawPanel(0, simL, false, isBlk, now / 1000);
+      drawPanel(HALF, simB, true, isBlk, now / 1000);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
