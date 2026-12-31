@@ -29,6 +29,18 @@ A minimal, mathematically grounded research program resolving the foundational f
 
 ---
 
+## At-a-Glance Scorecard (All 3 Causal Tiers)
+
+| Method | Tier 1 *(Agent)* | Tier 2 *(Hazards & Objects)* | Tier 3 *(Hidden Physics & Occlusion)* | Distractor Rejection | Real-World `DROID` `224×224` *(Vis / Occ 7-DoF)* |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`LeWM` / `RNN-LeWM`** *(Forward SIGReg)* | ❌ `0.27` LG / `0.027` Push-T | ❌ `-0.128` Push-T / `0.021` Haz. | ❌ `-0.019` Gain / `1.0%` RGB MPC | ❌ `R²(d) = 1.00` | `0.233 / 0.167` |
+| **`Pixel-Recon RSSM`** *(Decoder)* | ❌ Pixel-area bias | ❌ Pixel-area bias | ❌ `0.5%` RGB MPC | ❌ `R²(d) = 0.996` | — |
+| **`Naive-Rec-ACE`** *($b_t \to b_{t+k}$)* | ❌ `99.4%` obs-blind | ❌ `0.5%` RGB MPC | ❌ `-0.006` Gain / `-0.079` Occ | ⚠️ Copies $a_t$, not $o_t$ | `0.324 / 0.167` |
+| **[`ACE-JEPA`](https://github.com/michielkosters/ace-jepa)** *(Paper 1, 12 lines)* | ✅ **`1.000`** LG / **`0.961`** Push-T | ✅ **`+0.465`** Haz. / **`4.16×`** T2 | ⚠️ Memoryless (`0.227` / `27.1%` MPC) | ✅ **`R²(d) = 0.000`** | **`0.374`** *(Clean)* / `-0.009` |
+| **[`BACE-JEPA`](https://github.com/michielkosters/bace-jepa)** *(Paper 2, 15 lines)* | ✅ **`0.989`** RGB / **`0.750`** 3D | ✅ **`0.991`** 4-st / **`1.285`** 3D MPC | ✅ **`0.951`** Gain / **`42.2%`** RGB MPC | ✅ **`R²(d) = -0.010`** | ✅ **`0.361 / 0.231`** (**`3.3×`** Occ Arm) |
+
+---
+
 ## The 3-Tier Causal World-Model Ladder
 
 | Paper | Setting | Fundamental Dilemma Solved | Core Mechanism | Causal Tiers Recovered | Code & PDF |
