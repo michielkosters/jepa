@@ -90,19 +90,23 @@
       </div>
       <div class="nav-links">
         <a class="nav-btn cur" href="drone.html">🚀 2D Rocket Drone</a>
+        <a class="nav-btn" href="asteroids.html">☄️ Tier-2 Asteroids</a>
         <a class="nav-btn" href="game.html">🏎️ Laser-Gate Highway</a>
         <a class="nav-btn" href="./">← Project Page</a>
       </div>
     </div>
 
     <div class="controls">
-      <button id="btn-ai" class="btn active">🤖 Watch AI Battle (BACE vs LeWM)</button>
-      <button id="btn-play" class="btn">🎮 Fly Yourself (WASD / Arrows)</button>
-      <button id="btn-wind" class="btn">🌪️ Randomize Invisible Solar Wind</button>
-      <button id="btn-neb" class="btn danger">🌑 Full Blackout: OFF</button>
+      <button id="btn-ai" class="btn active">🤖 AI Battle</button>
+      <button id="btn-play" class="btn">🎮 Fly (WASD)</button>
+      <button id="btn-fan" class="btn active">🔮 Imagination Fan: ON</button>
+      <button id="btn-flash" class="btn">💥 Distractor Flash</button>
+      <button id="btn-tele" class="btn">⚡ Teleport Drone</button>
+      <button id="btn-wind" class="btn">🌪️ Flip Wind</button>
+      <button id="btn-neb" class="btn danger">🌑 Blackout: OFF</button>
       <button id="btn-reset" class="btn">↺ Reset</button>
       <div class="slider-group">
-        <span>Plasma Storm</span>
+        <span>Storm</span>
         <input id="sl-dist" type="range" min="0" max="1.5" step="0.1" value="1.0" />
         <span id="val-dist" class="val-tag">100%</span>
       </div>
@@ -152,10 +156,58 @@
       return {
         w: weights,
         h: new Float32Array(16),
+        lastB: new Float32Array(24),
+        predY: null,
+        predictNextB(b, a2) {
+          const inp = new Float32Array(26);
+          for (let i = 0; i < 24; i++) inp[i] = b[i];
+          inp[24] = a2[0]; inp[25] = a2[1];
+          const h1 = matvec(this.w.dyn_w1, inp, this.w.dyn_b1);
+          for (let i = 0; i < h1.length; i++) h1[i] = tanh(h1[i]);
+          const delta = matvec(this.w.dyn_w2, h1, this.w.dyn_b2);
+          const out = new Float32Array(24);
+          for (let i = 0; i < 24; i++) out[i] = b[i] + delta[i];
+          return out;
+        },
+        decodeB(b) {
+          const out = new Float32Array(4);
+          for (let k = 0; k < 4; k++) {
+            let s = this.w.probe_b[k];
+            for (let i = 0; i < 24; i++) s += b[i] * this.w.probe_w[i][k];
+            out[k] = s;
+          }
+          return out;
+        },
+        imagineFan(b) {
+          // Roll out REAL PyTorch F_phi for H=5 steps across 8 counterfactual thrust directions!
+          const rays = [];
+          for (let d = 0; d < 8; d++) {
+            const ang = (d * Math.PI) / 4;
+            const a2 = [Math.cos(ang) * 0.9, Math.sin(ang) * 0.9];
+            let cur = b;
+            const pts = [];
+            for (let k = 0; k < 5; k++) {
+              cur = this.predictNextB(cur, a2);
+              const dec = this.decodeB(cur);
+              pts.push([Math.max(-1.0, Math.min(1.0, dec[0])), Math.max(-1.0, Math.min(1.0, dec[1]))]);
+            }
+            rays.push(pts);
+          }
+          return rays;
+        },
         step(obs12, pa) {
           const h1 = matvec(this.w.obs_w1, obs12, this.w.obs_b1);
           for (let i = 0; i < h1.length; i++) h1[i] = tanh(h1[i]);
           const y = matvec(this.w.obs_w2, h1, this.w.obs_b2);
+
+          // Real Violation-of-Expectation Physics Surprise = ||y_hat_t - y_t||_2
+          let surprise = 0;
+          if (this.predY) {
+            let s2 = 0;
+            for (let i = 0; i < 8; i++) { const df = this.predY[i] - y[i]; s2 += df * df; }
+            surprise = Math.sqrt(s2);
+          }
+
           const inp = new Float32Array(10);
           for (let i = 0; i < 8; i++) inp[i] = y[i];
           inp[8] = pa[0]; inp[9] = pa[1];
@@ -172,20 +224,23 @@
           const b = new Float32Array(24);
           for (let i = 0; i < 8; i++) b[i] = y[i];
           for (let i = 0; i < 16; i++) b[8 + i] = hNew[i];
-          const out = new Float32Array(4);
-          for (let k = 0; k < 4; k++) {
-            let s = this.w.probe_b[k];
-            for (let i = 0; i < 24; i++) s += b[i] * this.w.probe_w[i][k];
-            out[k] = s;
-          }
+          this.lastB = b;
+
+          const out = this.decodeB(b);
           return {
             px: Math.max(-1.05, Math.min(1.05, out[0])),
             py: Math.max(-1.05, Math.min(1.05, out[1])),
             wx: Math.max(-0.22, Math.min(0.22, out[2])),
             wy: Math.max(-0.22, Math.min(0.22, out[3])),
+            surprise,
+            b,
           };
         },
-        reset() { this.h = new Float32Array(16); }
+        setNextPred(b, aNext) {
+          const bNext = this.predictNextB(b, aNext);
+          this.predY = matvec(this.w.ro_w, bNext, this.w.ro_b);
+        },
+        reset() { this.h = new Float32Array(16); this.predY = null; }
       };
     }
 
@@ -196,7 +251,7 @@
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     }
 
-    let mode = 'ai', fullBlackout = false, distScale = 1.0;
+    let mode = 'ai', fullBlackout = false, showFan = true, distScale = 1.0, flashTimer = 0;
     let windTrue = [0.11, -0.10];
     let dVec = new Float32Array(6);
     const keys = {};
@@ -211,10 +266,12 @@
         agent,
         pos: [-0.55, 0.45], pa: [0, 0], angle: 0,
         pHat: [0, 0], wHat: [0, 0],
-        ring: [0.12, -0.12], // start inside Dark Nebula!
+        ring: [0.12, -0.12],
         rings: 0,
         trail: [],
         sparks: [],
+        fan: [],
+        surpriseHist: new Array(36).fill(0),
       };
     }
     const simLeWM = makeSim(createDroneAgent(DATA.rnn_lewm));
@@ -225,7 +282,8 @@
       for (const s of [simLeWM, simBACE]) {
         s.agent.reset();
         s.pos = [-0.55, 0.45]; s.pa = [0, 0]; s.pHat = [0, 0]; s.wHat = [0, 0];
-        s.ring = [0.12, -0.12]; s.rings = 0; s.trail = []; s.sparks = [];
+        s.ring = [0.12, -0.12]; s.rings = 0; s.trail = []; s.sparks = []; s.fan = [];
+        s.surpriseHist = new Array(36).fill(0);
       }
     }
     resetAll();
@@ -233,13 +291,27 @@
     // Controls
     const btnAi = document.getElementById('btn-ai');
     const btnPlay = document.getElementById('btn-play');
+    const btnFan = document.getElementById('btn-fan');
     const btnNeb = document.getElementById('btn-neb');
     btnAi.onclick = () => { mode = 'ai'; btnAi.classList.add('active'); btnPlay.classList.remove('active'); };
     btnPlay.onclick = () => { mode = 'play'; btnPlay.classList.add('active'); btnAi.classList.remove('active'); };
+    btnFan.onclick = () => {
+      showFan = !showFan;
+      btnFan.classList.toggle('active', showFan);
+      btnFan.textContent = showFan ? '🔮 Imagination Fan: ON' : '🔮 Imagination Fan: OFF';
+    };
+    document.getElementById('btn-flash').onclick = () => {
+      for (let i = 0; i < 6; i++) dVec[i] = (Math.random() > 0.5 ? 1 : -1) * (2.6 + Math.random() * 1.5);
+      flashTimer = 10;
+    };
+    document.getElementById('btn-tele').onclick = () => {
+      const tx = (Math.random() > 0.5 ? 1 : -1) * 0.72, ty = (Math.random() > 0.5 ? 1 : -1) * 0.72;
+      for (const s of [simLeWM, simBACE]) { s.pos = [tx, ty]; s.trail = []; }
+    };
     btnNeb.onclick = () => {
       fullBlackout = !fullBlackout;
       btnNeb.classList.toggle('active', fullBlackout);
-      btnNeb.textContent = fullBlackout ? '🌑 Full Blackout: ON' : '🌑 Full Blackout: OFF';
+      btnNeb.textContent = fullBlackout ? '🌑 Blackout: ON' : '🌑 Blackout: OFF';
     };
     document.getElementById('btn-wind').onclick = () => {
       const ang = Math.random() * Math.PI * 2;
@@ -271,6 +343,9 @@
         const est = sim.agent.step(obs, sim.pa);
         sim.pHat = [est.px, est.py];
         sim.wHat = [est.wx, est.wy];
+        sim.surpriseHist.push(est.surprise);
+        if (sim.surpriseHist.length > 36) sim.surpriseHist.shift();
+        if (showFan) sim.fan = sim.agent.imagineFan(est.b);
 
         let ax = 0, ay = 0;
         if (mode === 'play') {
@@ -284,6 +359,8 @@
           ay = Math.max(-1, Math.min(1, (sim.ring[1] - 0.84 * est.py - est.wy) / 0.26));
         }
         sim.pa = [ax, ay];
+        sim.agent.setNextPred(est.b, sim.pa);
+        if (flashTimer > 0) flashTimer--;
         if (Math.hypot(ax, ay) > 0.08) sim.angle = Math.atan2(-ay, ax);
 
         sim.pos[0] = Math.max(-0.92, Math.min(0.92, 0.84 * sim.pos[0] + 0.26 * ax + windTrue[0] + 0.008 * randn()));
@@ -422,8 +499,25 @@
         ctx.beginPath(); ctx.arc(sx, sy, 3.5 * sp.life, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Real PyTorch Neural Belief Ghost Reticle (pHat)
+      // Real PyTorch Neural Belief Ghost Reticle (pHat) + Live Counterfactual Imagination Fan!
       const [px, py] = toPx(sim.pHat[0], sim.pHat[1]);
+      if (showFan && sim.fan.length > 0) {
+        for (const ray of sim.fan) {
+          ctx.strokeStyle = isOurs ? 'rgba(0, 245, 212, 0.36)' : 'rgba(255, 59, 92, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          for (const pt of ray) {
+            const [fx, fy] = toPx(pt[0], pt[1]);
+            ctx.lineTo(fx, fy);
+          }
+          ctx.stroke();
+          const last = ray[ray.length - 1];
+          const [lx, ly] = toPx(last[0], last[1]);
+          ctx.fillStyle = isOurs ? 'rgba(0, 245, 212, 0.65)' : 'rgba(255, 59, 92, 0.5)';
+          ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       ctx.strokeStyle = accent; ctx.lineWidth = 2.8;
       ctx.shadowColor = accent; ctx.shadowBlur = 12;
       ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.stroke();
@@ -443,6 +537,22 @@
       ctx.fillText(isOurs ? 'OURS: BACE-JEPA (Real Weights)' : 'SOTA: RNN-LeWM (SIGReg)', 24, 39);
       ctx.fillStyle = '#facc15'; ctx.font = '800 15px JetBrains Mono'; ctx.textAlign = 'right';
       ctx.fillText(`★ ${sim.rings} RINGS`, pw - 24, 39);
+
+      // Live Physics-Surprise Sparkline (bottom-left)
+      const sx0 = 14, sy0 = ph - 74, sw = 166, sh = 58;
+      ctx.fillStyle = 'rgba(7, 11, 22, 0.85)'; ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(sx0, sy0, sw, sh, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'left';
+      const curS = sim.surpriseHist[sim.surpriseHist.length - 1];
+      ctx.fillText(`SURPRISE: ${curS.toFixed(2)}`, sx0 + 8, sy0 + 14);
+      ctx.strokeStyle = curS > 1.8 ? '#facc15' : accent; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < sim.surpriseHist.length; i++) {
+        const vx = sx0 + 8 + (i / 35) * (sw - 16);
+        const vy = sy0 + sh - 8 - Math.min(1, sim.surpriseHist[i] / 3.5) * (sh - 26);
+        if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+      }
+      ctx.stroke();
 
       // Live 2D Invisible Solar-Wind Compass (bottom-right)
       const cx = pw - 52, cy = ph - 52, cr = 34;
