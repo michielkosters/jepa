@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play BACE-JEPA Live — 60-FPS Blindfolded Neon Highway Game</title>
-  <meta name="description" content="Play or watch real PyTorch-trained BACE-JEPA vs SOTA RNN-LeWM neural networks drive through opaque tunnels, invisible crosswind, and giant distractors at 60 FPS in your browser." />
+  <meta name="description" content="Play or watch real PyTorch-trained BACE-JEPA vs RNN-LeWM neural networks drive through opaque tunnels, hidden crosswind, and distractors at 60 FPS in your browser." />
   <meta property="og:title" content="Play BACE-JEPA Live — 60-FPS Blindfolded Neon Highway Game" />
-  <meta property="og:description" content="Real PyTorch-trained BACE-JEPA vs SOTA RNN-LeWM weights running live in your browser at 60 FPS." />
+  <meta property="og:description" content="Real PyTorch-trained BACE-JEPA vs RNN-LeWM weights running live in your browser at 60 FPS." />
   <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -172,7 +172,7 @@
     <div class="topbar">
       <div>
         <h1>🎮 Blindfolded Neon Highway — Real BACE-JEPA Neural Game</h1>
-        <p>Live 60-FPS browser inference using <strong>real PyTorch-trained weights</strong> (<code>bace_jepa_loss</code> vs. <code>RNN-LeWM SIGReg</code>) — zero heuristics, zero faking.</p>
+        <p>Live 60-FPS browser inference using <strong>real exported PyTorch weights</strong> (<code>bace_jepa_loss</code> vs. <code>RNN-LeWM SIGReg</code>) with identical belief-only controllers.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="back-link" href="drone.html">🚀 Rocket Drone</a>
@@ -216,7 +216,7 @@
         <strong>How It Works (100% Real Neural Weights):</strong> Both panels run the exact PyTorch-exported <code>ObsMLP (12→48→8)</code> + <code>ResidualBeliefGRU (9→16)</code> + linear probe from <span class="mono">assets/game_weights.json</span> at every step.
       </div>
       <div class="card">
-        <strong>Why SOTA RNN-LeWM Crashes:</strong> The 6D chaotic plasma storm dominates 95% of observation variance—<code>SIGReg</code> fills memory with distractors (<span style="color:var(--red);font-weight:700">R²_vis=0.02, R²_wind=-0.01</span>).
+        <strong>Why RNN-LeWM Fails Here:</strong> The 6D chaotic plasma storm dominates observation variance—<code>SIGReg</code> fills memory with distractors (<span style="color:var(--red);font-weight:700">R²_vis=0.02, R²_wind=-0.01</span>).
       </div>
       <div class="card">
         <strong>Why BACE-JEPA Survives:</strong> Counterfactual action-contrast cancels the distractor storm algebraically, tracks through solid tunnels (<span class="mono">R²_vis=0.94, R²_occ=0.54</span>), and infers invisible wind online (<span class="mono">R²_wind=0.89</span>)!
@@ -574,7 +574,7 @@
       ctx.strokeStyle = accent; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(12, 12, pw - 24, 46, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter'; ctx.textAlign = 'left';
-      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (Real Weights)' : 'SOTA: RNN-LeWM (SIGReg)', 24, 40);
+      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (Real Weights)' : 'BASELINE: RNN-LeWM (SIGReg)', 24, 40);
       ctx.fillStyle = accent; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'right';
       ctx.fillText(`SCORE ${sim.score}  |  HITS ${sim.crashes}`, pw - 24, 40);
 

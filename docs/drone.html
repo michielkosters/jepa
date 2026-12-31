@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blindfolded 2D Rocket Drone — Real BACE-JEPA Neural Game (92 vs 3 Rings)</title>
-  <meta name="description" content="Watch or fly a 2D Rocket Drone powered by real PyTorch-trained BACE-JEPA vs SOTA RNN-LeWM weights through opaque Dark Nebulae and invisible 2D solar wind at 60 FPS." />
-  <meta property="og:title" content="Blindfolded 2D Rocket Drone — Real BACE-JEPA Neural Game" />
-  <meta property="og:description" content="BACE-JEPA captures 30x more Quantum Rings than SOTA RNN-LeWM using real exported PyTorch weights running live at 60 FPS." />
+  <title>2D Rocket Drone Under Occlusion — Real BACE-JEPA Demo (60 FPS)</title>
+  <meta name="description" content="Watch or fly a 2D Rocket Drone powered by real exported PyTorch BACE-JEPA vs RNN-LeWM weights through an opaque Dark Nebula and hidden 2D wind at 60 FPS." />
+  <meta property="og:title" content="2D Rocket Drone Under Occlusion — Real BACE-JEPA Demo" />
+  <meta property="og:description" content="Real exported PyTorch BACE-JEPA vs RNN-LeWM weights running live in your browser at 60 FPS through occlusion and hidden wind." />
   <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -123,10 +123,10 @@
         <strong>100% Real Exported PyTorch Weights:</strong> Every frame executes the exact PyTorch <code>ObsMLP (12→48→8)</code> + <code>ResidualBeliefGRU (10→16)</code> + 4D probe <code>[x̂, ŷ, ŵx, ŵy]</code> from <span class="mono">assets/drone_weights.json</span>.
       </div>
       <div class="card">
-        <strong>Why SOTA RNN-LeWM Fails:</strong> The 6D plasma storm dominates 95% of observation variance—<code>SIGReg</code> encodes the storm (<span style="color:var(--red);font-weight:700">R²_vis=0.26, R²_nebula=-0.86</span>), drifting helplessly in the invisible solar wind.
+        <strong>Why RNN-LeWM Fails Here:</strong> The 6D plasma storm dominates observation variance—<code>SIGReg</code> encodes the storm (<span style="color:var(--red);font-weight:700">R²_vis=0.26, R²_nebula=-0.86</span>) and drifts in the hidden wind.
       </div>
       <div class="card">
-        <strong>Why BACE-JEPA Dominates (92 vs 3 Rings):</strong> Counterfactual action-contrast annihilates the plasma storm (<span class="mono">R²_vis=0.995</span>), infers the <strong>2D invisible solar wind</strong> online (<span class="mono">R²_wind=0.888</span>, see live compass!), and hunts rings straight through the Dark Nebula.
+        <strong>Why BACE-JEPA Tracks Through Occlusion:</strong> Counterfactual action contrast filters out the plasma storm (<span class="mono">R²_vis=0.995</span>), estimates the <strong>2D hidden wind</strong> online (<span class="mono">R²_wind=0.888</span>, see live compass), and tracks rings through the Dark Nebula (40 vs. 1 in the 12s clip).
       </div>
     </div>
   </div>
@@ -536,7 +536,7 @@
       ctx.strokeStyle = accent; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(12, 12, pw - 24, 44, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter'; ctx.textAlign = 'left';
-      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (Real Weights)' : 'SOTA: RNN-LeWM (SIGReg)', 24, 39);
+      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (Real Weights)' : 'BASELINE: RNN-LeWM (SIGReg)', 24, 39);
       ctx.fillStyle = '#facc15'; ctx.font = '800 15px JetBrains Mono'; ctx.textAlign = 'right';
       ctx.fillText(`★ ${sim.rings} RINGS`, pw - 24, 39);
 

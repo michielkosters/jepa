@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blindfolded 2-Joint Robot Arm — Real BACE-JEPA Invisible Payload Demo</title>
-  <meta name="description" content="Click anywhere to command a 2-joint robotic arm powered by real PyTorch BACE-JEPA vs SOTA RNN-LeWM weights under invisible payload changes and camera blackouts." />
+  <meta name="description" content="Click anywhere to command a 2-joint robotic arm powered by real exported PyTorch BACE-JEPA vs RNN-LeWM weights under hidden payload changes and camera blackouts." />
   <meta property="og:title" content="Blindfolded 2-Joint Robot Arm — Real BACE-JEPA Neural Demo" />
   <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -322,7 +322,7 @@
       ctx.fillStyle = 'rgba(8,11,22,0.88)'; ctx.strokeStyle = accent; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(12, 12, pw - 24, 44, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter'; ctx.textAlign = 'left';
-      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (X-Ray Belief Arm)' : 'SOTA: RNN-LeWM (SIGReg)', 24, 39);
+      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (X-Ray Belief Arm)' : 'BASELINE: RNN-LeWM (SIGReg)', 24, 39);
       ctx.fillStyle = '#facc15'; ctx.font = '800 15px JetBrains Mono'; ctx.textAlign = 'right';
       ctx.fillText(`★ ${s.grabs} GRABS`, pw - 24, 39);
 
