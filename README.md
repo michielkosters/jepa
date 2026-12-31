@@ -1,7 +1,9 @@
 # Causal World Models in JEPA (`ACE-JEPA` & `BACE-JEPA`)
 
-[![Play Live Game](https://img.shields.io/badge/🚀%20Play%20Live-2D%20Rocket%20Drone%20Game-00f5d4.svg)](https://michielkosters.github.io/jepa/drone.html)
-[![Project Page](https://img.shields.io/badge/Project%20Page-Live%20Demos-00bfa5.svg)](https://michielkosters.github.io/jepa)
+> 🌐 **Live Interactive Project Website & 60-FPS Neural Demos:** **[https://michielkosters.github.io/jepa](https://michielkosters.github.io/jepa)**
+
+[![Project Website](https://img.shields.io/badge/🌐%20Live%20Website-michielkosters.github.io%2Fjepa-00f5d4.svg)](https://michielkosters.github.io/jepa)
+[![Play Live Game](https://img.shields.io/badge/🚀%20Play%20Live-2D%20Rocket%20Drone-00bfa5.svg)](https://michielkosters.github.io/jepa/drone.html)
 [![ACE-JEPA CI](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml)
 [![BACE-JEPA CI](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml)
 [![Paper 1: ACE-JEPA](https://img.shields.io/badge/Paper%201-ACE--JEPA%20(MDPs)-00796B.svg)](https://github.com/michielkosters/ace-jepa)
