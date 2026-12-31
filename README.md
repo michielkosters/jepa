@@ -1,6 +1,6 @@
 # Causal World Models in JEPA (`ACE-JEPA` & `BACE-JEPA`)
 
-[![Play Live Game](https://img.shields.io/badge/🎮%20Play%20Live-60%20FPS%20Neural%20Game-00f5d4.svg)](https://michielkosters.github.io/jepa/game.html)
+[![Play Live Game](https://img.shields.io/badge/🚀%20Play%20Live-2D%20Rocket%20Drone%20Game-00f5d4.svg)](https://michielkosters.github.io/jepa/drone.html)
 [![Project Page](https://img.shields.io/badge/Project%20Page-Live%20Demos-00bfa5.svg)](https://michielkosters.github.io/jepa)
 [![ACE-JEPA CI](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml)
 [![BACE-JEPA CI](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml)
@@ -21,12 +21,12 @@ A minimal, mathematically grounded two-paper program targeting the **Predictabil
       <sub>Live 3D visual MPC on OGBench-Cube + DAVIS-2017 dynamic videos</sub>
     </td>
     <td align="center" width="50%">
-      <a href="https://michielkosters.github.io/jepa">
-        <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/bace_viral_30fps.gif" width="100%" alt="BACE-JEPA 30-FPS Behind-Wall Belief Tracking Showdown" />
+      <a href="https://michielkosters.github.io/jepa/drone.html">
+        <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/drone_ring_hunter_30fps.gif" width="100%" alt="BACE-JEPA 30-FPS Blindfolded 2D Rocket Drone (40 vs 1 Rings)" />
       </a>
       <br />
       <b>Paper 2: <a href="https://github.com/michielkosters/bace-jepa">BACE-JEPA</a> (POMDPs)</b><br />
-      <sub>30-FPS tracking behind solid walls &amp; distractors (<a href="https://michielkosters.github.io/jepa">Live Project Page &amp; 30-FPS Reels</a>)</sub>
+      <sub>30-FPS Blindfolded 2D Rocket Drone: <b>40 vs 1 Rings</b> (<a href="https://michielkosters.github.io/jepa/drone.html">Play Live at 60 FPS</a>)</sub>
     </td>
   </tr>
 </table>
