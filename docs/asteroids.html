@@ -207,12 +207,21 @@
           if (keys['arrowup'] || keys['w']) ay += 0.9;
           if (keys['arrowdown'] || keys['s']) ay -= 0.9;
         } else {
-          // 100% fair representation-only evasion: pick quadrant farthest from decoded asteroid seHat & steer using scHat!
-          const corners = [[-0.65,-0.65], [-0.65,0.65], [0.65,-0.65], [0.65,0.65]];
-          let best = corners[0], bestD = -1;
-          for (const c of corners) {
-            const d2 = Math.hypot(c[0] - est.ax, c[1] - est.ay);
-            if (d2 > bestD) { bestD = d2; best = c; }
+          // 100% fair representation-only evasion (identical for all 3 models):
+          // Evaluate 8 perimeter waypoints and pick the one whose path from est.s stays farthest from est.a!
+          const waypoints = [
+            [-0.70,-0.70], [0,-0.74], [0.70,-0.70], [0.74,0],
+            [0.70,0.70],   [0,0.74],  [-0.70,0.70], [-0.74,0]
+          ];
+          let best = waypoints[0], bestScore = -1e9;
+          for (const wp of waypoints) {
+            // Minimum clearance along the segment from est.s -> wp against est.a
+            const mx = 0.5 * (est.sx + wp[0]), my = 0.5 * (est.sy + wp[1]);
+            const dMid = Math.hypot(mx - est.ax, my - est.ay);
+            const dEnd = Math.hypot(wp[0] - est.ax, wp[1] - est.ay);
+            const dMove = Math.hypot(wp[0] - est.sx, wp[1] - est.sy);
+            const score = Math.min(dMid, dEnd) + 0.35 * dEnd - 0.12 * dMove;
+            if (score > bestScore) { bestScore = score; best = wp; }
           }
           ax = Math.max(-1, Math.min(1, (best[0] - 0.82 * est.sx) / 0.24));
           ay = Math.max(-1, Math.min(1, (best[1] - 0.82 * est.sy) / 0.24));
