@@ -4,7 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch</title>
-  <meta name="description" content="Minimal, mathematically grounded counterfactual-energy objectives for decoder-free, reward-free, EMA-free JEPA world models across MDPs and POMDPs." />
+  <meta name="description" content="Compact, mathematically grounded counterfactual-energy objectives for decoder-free, reward-free, EMA-free JEPA world models across MDPs and POMDPs." />
+  <link rel="canonical" href="https://michielkosters.github.io/jepa/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://michielkosters.github.io/jepa/" />
+  <meta property="og:title" content="ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch" />
+  <meta property="og:description" content="Compact drop-in counterfactual-energy objectives resolving the Predictability–Controllability and History–Leakage dilemmas in decoder-free, reward-free JEPAs." />
+  <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch" />
+  <meta name="twitter:description" content="Zero pixel decoders, zero rewards, zero EMA. Live 30-FPS 3D manipulation, behind-wall belief tracking, and real-world DROID blackout demos." />
+  <meta name="twitter:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -287,7 +297,7 @@
       </div>
 
       <div class="hero-video-wrap">
-        <video autoplay loop muted playsinline controls poster="">
+        <video autoplay loop muted playsinline controls preload="auto" poster="assets/og_preview.jpg">
           <source src="assets/jepa_launch_reel.mp4" type="video/mp4" />
         </video>
       </div>
@@ -296,22 +306,22 @@
     <section id="demos">
       <h2>Live World-Model Showdowns (30 FPS &amp; Real-World Robotics)</h2>
       <p class="sec-lead">
-        Every clip below is rendered directly from our trained models on held-out episodes—zero pixel decoders, zero rewards, zero system-ID labels, and zero EMA.
+        Every clip below comes directly from our trained models on held-out episodes—zero pixel decoders, zero rewards, zero system-ID labels, and zero EMA. <em>(Clip 1 is a 30-FPS high-res trajectory visualization of our held-out 32×32 RGB POMDP episodes.)</em>
       </p>
       <div class="video-grid">
         <div class="video-card">
-          <video autoplay loop muted playsinline controls>
+          <video autoplay loop muted playsinline controls preload="metadata">
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/bace_viral_30fps.mp4" type="video/mp4" />
           </video>
           <div class="cap">
-            <span class="badge badge-teal">Paper 2 · BACE-JEPA (30 FPS)</span>
+            <span class="badge badge-teal">Paper 2 · BACE-JEPA (30 FPS Visualization)</span>
             <h3>Tracking Behind Solid Walls &amp; Giant Distractors</h3>
             <p>SOTA <code>RNN-LeWM</code> gets hypnotized by the giant plasma distractor (<strong>1.0%</strong> visual MPC). <strong>BACE-JEPA</strong> stays locked dead-center behind the opaque wall via causal belief (<strong>42.2%</strong> visual MPC vs. <strong>0.5%</strong> <code>Pixel-Recon RSSM</code>).</p>
           </div>
         </div>
 
         <div class="video-card">
-          <video autoplay loop muted playsinline controls>
+          <video autoplay loop muted playsinline controls preload="metadata">
             <source src="https://raw.githubusercontent.com/michielkosters/ace-jepa/main/paper/ace_jepa_clear.mp4" type="video/mp4" />
           </video>
           <div class="cap">
@@ -322,7 +332,7 @@
         </div>
 
         <div class="video-card">
-          <video autoplay loop muted playsinline controls>
+          <video autoplay loop muted playsinline controls preload="metadata">
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/mujoco_davis_demo.mp4" type="video/mp4" />
           </video>
           <div class="cap">
@@ -333,13 +343,13 @@
         </div>
 
         <div class="video-card">
-          <video autoplay loop muted playsinline controls>
+          <video autoplay loop muted playsinline controls preload="metadata">
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/droid_blackout_demo.mp4" type="video/mp4" />
           </video>
           <div class="cap">
             <span class="badge badge-teal">Paper 2 · Real-World DROID (224×224)</span>
             <h3>Real-World Robotics Lab Camera-Blackout Stress Test</h3>
-            <p>Frozen <code>DINOv2-Small</code> on 98 real labs (<code>lerobot/droid_100</code>). Emergent causal attention locks strictly onto the robot arm, and belief memory tracks 7-DoF state through 2–3 frame blackouts (<strong>3.3×</strong> occluded arm R² over matched recurrent baselines).</p>
+            <p>Frozen <code>DINOv2-Small</code> on 98 real labs (<code>lerobot/droid_100</code>). Emergent causal attention locks strictly onto the robot arm, and belief memory tracks 7-DoF state through 2-frame blackouts (<strong>3.3×</strong> occluded arm R² over matched recurrent baselines).</p>
           </div>
         </div>
       </div>
@@ -412,6 +422,9 @@
           </tbody>
         </table>
       </div>
+      <p style="font-size: 13px; color: var(--muted); margin-top: -12px;">
+        <em>Note: BACE-JEPA's 1-line Residual Belief b<sub>t</sub> = [y<sub>t</sub>, m<sub>t</sub>] embeds ACE-JEPA's memoryless observation encoder y<sub>t</sub> directly inside the belief state; Tier-2 exogenous hazards are directly benchmarked in Paper 1 (ACE-JEPA), while Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (BACE-JEPA).</em>
+      </p>
     </section>
 
     <section id="code">
@@ -484,11 +497,13 @@ loss.backward()</pre>
   <script>
     function copyText(id, btn) {
       const text = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        const prev = btn.innerText;
-        btn.innerText = 'Copied!';
-        setTimeout(() => { btn.innerText = prev; }, 1400);
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          const prev = btn.innerText;
+          btn.innerText = 'Copied!';
+          setTimeout(() => { btn.innerText = prev; }, 1400);
+        }).catch(() => {});
+      }
     }
   </script>
 </body>
