@@ -276,11 +276,11 @@
           for (let i = 0; i < 8; i++) b[i] = y[i];
           for (let i = 0; i < 16; i++) b[8 + i] = hNew[i];
 
-          // 4. Linear probe -> [x_hat, wind_hat]
-          let xHat = this.w.probe_b[0], wHat = this.w.probe_b[1];
+          // 4. Linear probe -> [x_hat, vx_hat, wind_hat]
+          let xHat = this.w.probe_b[0], wHat = this.w.probe_b[2];
           for (let i = 0; i < 24; i++) {
             xHat += b[i] * this.w.probe_w[i][0];
-            wHat += b[i] * this.w.probe_w[i][1];
+            wHat += b[i] * this.w.probe_w[i][2];
           }
           return { xHat: Math.max(-1.05, Math.min(1.05, xHat)), wHat: Math.max(-0.22, Math.min(0.22, wHat)) };
         },
@@ -371,37 +371,34 @@
       return matvec(Q, raw, null);
     }
 
-    // Choose safe target lane away from nearest approaching obstacle
-    function getSafeTargetX() {
+    // Spawn glowing Laser Barriers with one narrow safe gate opening at gateX
+    function getActiveGateX() {
       let nearest = null;
       for (const ob of obstacles) {
-        if (ob.z > 0.15 && ob.z < 0.92 && (!nearest || ob.z > nearest.z)) nearest = ob;
+        if (!ob.resolved && ob.z < 0.96 && (!nearest || ob.z > nearest.z)) nearest = ob;
       }
-      if (!nearest) return 0.0;
-      return nearest.lane > 0 ? -0.52 : 0.52;
+      return nearest ? nearest.gateX : 0.0;
     }
 
-    // Physics runs at ~15 Hz (matching training discretization), rendered smoothly at 60 FPS!
+    // Physics runs at 15 Hz (matching training discretization), rendered smoothly at 60 FPS!
     let accum = 0;
     let lastTime = performance.now();
 
     function stepPhysics() {
       tick++;
-      // Periodic 1.8s tunnel every 6s unless forced
-      const inTunnel = forceTunnel || ((tick % 75) >= 48 && (tick % 75) < 64);
+      const inTunnel = forceTunnel || ((tick % 75) >= 48 && (tick % 75) < 58);
 
-      // Update shared 6D slow distractor storm
       for (let i = 0; i < 6; i++) dVec[i] = 0.985 * dVec[i] + 0.16 * randn();
 
-      // Spawn & move oncoming traffic
-      if (tick % 24 === 0) {
-        const lanes = [-0.58, 0.0, 0.58];
-        obstacles.push({ lane: lanes[Math.floor(Math.random() * 3)], z: 0.0, passed: false });
+      // Spawn sweeping Laser Barrier with a single glowing Safe Gate opening every 24 ticks (~1.6s)
+      if (tick === 1 || tick % 24 === 0) {
+        const gx = (Math.random() * 1.40) - 0.70;
+        obstacles.push({ gateX: gx, z: 0.0, resolved: false });
       }
       for (const ob of obstacles) ob.z += 0.042;
-      obstacles = obstacles.filter(ob => ob.z < 1.15);
+      obstacles = obstacles.filter(ob => ob.z < 1.12);
 
-      const safeTarget = getSafeTargetX();
+      const activeGateX = getActiveGateX();
 
       for (const sim of [simLeWM, simBACE]) {
         const obs = buildObs(sim, inTunnel);
@@ -411,31 +408,33 @@
 
         let act = 0;
         if (mode === 'play') {
-          if (keys.left) act = -0.85;
-          else if (keys.right) act = 0.85;
+          if (keys.left) act = -0.90;
+          else if (keys.right) act = 0.90;
         } else {
-          // Closed-loop controller driven STRICTLY by the neural network's own belief (xHat, wHat)!
-          act = Math.max(-1, Math.min(1, 2.2 * (safeTarget - xHat) - 0.7 * sim.vx - wHat / 0.20));
+          // Pure belief-only optimal control law (ZERO ground-truth state!)
+          act = Math.max(-1, Math.min(1, (activeGateX - 0.82 * xHat - wHat) / 0.28));
         }
         sim.prevAct = act;
-        sim.vx = 0.72 * sim.vx + 0.20 * act + windTrue + 0.008 * randn();
-        sim.x = Math.max(-0.92, Math.min(0.92, sim.x + sim.vx));
+        const xNext = Math.max(-0.92, Math.min(0.92, 0.82 * sim.x + 0.28 * act + windTrue + 0.008 * randn()));
+        sim.vx = xNext - sim.x;
+        sim.x = xNext;
         sim.trail.push(sim.x);
         if (sim.trail.length > 18) sim.trail.shift();
 
-        // Collision & score check
+        // Laser Gate pass vs crash check
         for (const ob of obstacles) {
-          if (ob.z > 0.82 && ob.z < 0.96 && Math.abs(sim.x - ob.lane) < 0.24) {
-            sim.crashes++;
-            sim.crashFlash = 10;
-            ob.z = 2.0; // clear hit obstacle
-          } else if (!ob.passed && ob.z >= 0.96) {
-            sim.score += 10;
+          if (!ob.resolved && ob.z >= 0.88) {
+            if (Math.abs(sim.x - ob.gateX) < 0.22) {
+              sim.score += 10;
+            } else {
+              sim.crashes++;
+              sim.crashFlash = 10;
+            }
           }
         }
         if (sim.crashFlash > 0) sim.crashFlash--;
       }
-      for (const ob of obstacles) if (ob.z >= 0.96) ob.passed = true;
+      for (const ob of obstacles) if (!ob.resolved && ob.z >= 0.88) ob.resolved = true;
     }
 
     function drawPanel(xOff, sim, isOurs, inTunnel) {
@@ -495,15 +494,24 @@
         ctx.beginPath(); ctx.moveTo(laneAt(lv, 0), skyH + 2); ctx.lineTo(laneAt(lv, 1), ph); ctx.stroke();
       }
 
-      // Oncoming traffic obstacles
+      // Sweeping Crimson Laser Barriers with one glowing Neon-Green Safe Gate opening
       for (const ob of obstacles) {
-        if (ob.z > 1.05) continue;
+        if (ob.z > 1.04) continue;
         const y = skyH + 2 + Math.pow(ob.z, 1.7) * (ph - skyH - 42);
-        const ox = laneAt(ob.lane, ob.z);
-        const bw = 18 + ob.z * 48, bh = 10 + ob.z * 28;
+        const roadL = laneAt(-1.0, ob.z), roadR = laneAt(1.0, ob.z);
+        const gL = laneAt(Math.max(-1.0, ob.gateX - 0.22), ob.z);
+        const gR = laneAt(Math.min(1.0, ob.gateX + 0.22), ob.z);
+        const bh = 6 + ob.z * 10;
+
         ctx.fillStyle = '#ff3b5c';
         ctx.shadowColor = '#ff3b5c'; ctx.shadowBlur = 14;
-        ctx.beginPath(); ctx.roundRect(ox - bw / 2, y - bh / 2, bw, bh, 6); ctx.fill();
+        if (gL > roadL + 2) ctx.fillRect(roadL, y - bh / 2, gL - roadL, bh);
+        if (roadR > gR + 2) ctx.fillRect(gR, y - bh / 2, roadR - gR, bh);
+
+        ctx.shadowColor = '#00f5d4'; ctx.shadowBlur = 12;
+        ctx.fillStyle = '#00f5d4';
+        ctx.fillRect(gL - 3, y - bh * 1.4, 6, bh * 2.2);
+        ctx.fillRect(gR - 3, y - bh * 1.4, 6, bh * 2.2);
         ctx.shadowBlur = 0;
       }
 
