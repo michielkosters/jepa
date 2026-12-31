@@ -1,5 +1,6 @@
 # Causal World Models in JEPA (`ACE-JEPA` & `BACE-JEPA`)
 
+[![Project Page](https://img.shields.io/badge/Project%20Page-Live%20Demos-00bfa5.svg)](https://michielkosters.github.io/jepa)
 [![ACE-JEPA CI](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml)
 [![BACE-JEPA CI](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml)
 [![Paper 1: ACE-JEPA](https://img.shields.io/badge/Paper%201-ACE--JEPA%20(MDPs)-00796B.svg)](https://github.com/michielkosters/ace-jepa)
@@ -19,12 +20,12 @@ A minimal, mathematically grounded two-paper program targeting the **Predictabil
       <sub>Live 3D visual MPC on OGBench-Cube + DAVIS-2017 dynamic videos</sub>
     </td>
     <td align="center" width="50%">
-      <a href="https://github.com/michielkosters/bace-jepa">
-        <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/mujoco_davis_demo.gif" width="100%" alt="BACE-JEPA 3D MuJoCo + Unseen DAVIS-2017 + Invisible Torque Bias Demo" />
+      <a href="https://michielkosters.github.io/jepa">
+        <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/bace_viral_30fps.gif" width="100%" alt="BACE-JEPA 30-FPS Behind-Wall Belief Tracking Showdown" />
       </a>
       <br />
       <b>Paper 2: <a href="https://github.com/michielkosters/bace-jepa">BACE-JEPA</a> (POMDPs)</b><br />
-      <sub>3D visual MPC + invisible torque bias on unseen DAVIS-2017 (<a href="https://github.com/michielkosters/bace-jepa/blob/main/paper/droid_blackout_demo.mp4">DROID Blackout MP4</a>)</sub>
+      <sub>30-FPS tracking behind solid walls &amp; distractors (<a href="https://michielkosters.github.io/jepa">Live Project Page &amp; 30-FPS Reels</a>)</sub>
     </td>
   </tr>
 </table>
@@ -35,7 +36,7 @@ A minimal, mathematically grounded two-paper program targeting the **Predictabil
 
 | Method | Tier 1 *(Agent)* | Tier 2 *(Visible Hazards & Contact)* | Tier 3 *(Hidden Physics & Occlusion)* | Distractor Rejection | Zero Action-Leakage | Occluded `DROID` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`LeWM` / `RNN-LeWM`** *(Forward SIGReg)* | ❌ Predictability shortcut | ❌ Collapses under clutter | ❌ Memory fills with distractors | ❌ Fails | ⚠️ Target leaks $a_t$ | ❌ Weak |
+| **`LeWM` / `RNN-LeWM`** *(Forward SIGReg)* | ❌ Predictability shortcut | ❌ Collapses under clutter | ❌ Memory fills with distractors | ❌ Fails | ✅ `LeWM` / ⚠️ `RNN-LeWM` leaks $a_t$ | ❌ Weak |
 | **`Obs / Pixel-Recon RSSM`** *(Decoder)* | ⚠️ Pixel-area bias | ❌ Pixel-area bias | ❌ Collapses under giant distractors | ❌ Fails | ✅ Pixel target | — |
 | **`Naive-Rec-ACE`** *($b_t \to b_{t+k}$)* | ❌ `99.4%` obs-blind | ❌ Collapses | ❌ Action-leakage shortcut | ⚠️ Copies $a_t$ | ❌ Catastrophic leak | ❌ Weak |
 | **[`ACE-JEPA`](https://github.com/michielkosters/ace-jepa)** *(Paper 1, MDPs)* | ✅ Exact recovery | ✅ Proven (`4.16×` Push-T, `100%` Haz.) | ❌ Memoryless (blind behind occluders) | ✅ Exact cancellation | ✅ Memoryless | ❌ Collapses |
@@ -129,7 +130,7 @@ loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(
 | **3D MuJoCo `Swimmer` + DAVIS-2017** (Pose / Tier-3 Bias / MPC) | `0.155 / -0.043 / 2.467` | `0.234 / -0.004 / 1.800` | **`0.760`** `/ 0.442 / 1.441` | `0.750 / ` **`0.502 / 1.285`** |
 | **Real-World `DROID` `224×224` Clean** (Full 7-DoF / Tgt Leak) | `0.228 (0.905)` | `0.267 (0.923)` | **`0.370`** `(-0.130)` | `0.333 (` **`-0.138`** `)` |
 | **Real-World `DROID` `224×224` Occluded** (Occ Arm / Occ 7-DoF / Vis 7-DoF) | `0.035 / 0.167 / 0.233` | `0.034 / 0.167 / 0.324` | `-0.009 / -0.009 / 0.273` | **`0.114 / 0.231 / 0.361`** (**`3.3×`** rec. Arm) |
-| **95% Policy-Confounded & $H=12$** (Conf. $R^2(u)$ / $H{=}12$ Rollout) | — | — | `0.183 / —` | **`0.964 / 0.990`** *(2L Transformer: `0.832`)* |
+| **Closed-Loop Policy & $H=12$** (Policy $R^2(u)$ / $H{=}12$ Rollout) | — | — | `0.183 / —` | **`0.964 / 0.990`** *(2L Transformer: `0.832`)* |
 
 ---
 

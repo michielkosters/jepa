@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch</title>
+  <meta name="description" content="Minimal, mathematically grounded counterfactual-energy objectives for decoder-free, reward-free, EMA-free JEPA world models across MDPs and POMDPs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --surface: #0f1524;
+      --surface-2: #151e32;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #00f5d4;
+      --sky: #38bdf8;
+      --red: #ff3b5c;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 18% 0%, rgba(0, 245, 212, 0.08), transparent 42%),
+                  radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.08), transparent 42%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    header.hero {
+      padding: 68px 0 36px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 245, 212, 0.08);
+      border: 1px solid rgba(0, 245, 212, 0.28);
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 30%, #00f5d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      max-width: 780px;
+      margin: 0 auto 24px;
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      color: var(--muted);
+    }
+    .author {
+      font-size: 15px;
+      color: #cbd5e1;
+      margin-bottom: 26px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 42px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14.5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 245, 212, 0.55);
+      background: var(--surface-2);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00f5d4, #38bdf8);
+      color: #06101b;
+      border: none;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2bffdf, #60ccfa);
+      color: #06101b;
+    }
+
+    /* Hero Reel */
+    .hero-video-wrap {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 245, 212, 0.25);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 245, 212, 0.08);
+      background: #000;
+    }
+    .hero-video-wrap video {
+      width: 100%;
+      display: block;
+    }
+
+    /* Sections */
+    section { padding: 64px 0 12px; }
+    h2 {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .sec-lead {
+      color: var(--muted);
+      max-width: 760px;
+      margin-bottom: 28px;
+      font-size: 16px;
+    }
+
+    /* Video Gallery Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 22px;
+    }
+    @media (max-width: 560px) {
+      .video-grid { grid-template-columns: 1fr; }
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-card video {
+      width: 100%;
+      display: block;
+      background: #000;
+    }
+    .video-card .cap {
+      padding: 16px 18px 18px;
+    }
+    .video-card .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .badge-teal { background: rgba(0, 245, 212, 0.14); color: var(--teal); }
+    .badge-sky { background: rgba(56, 189, 248, 0.14); color: var(--sky); }
+    .video-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .video-card p { font-size: 14px; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 12.8px;
+      letter-spacing: 0.02em;
+    }
+    tr:last-child td { border-bottom: none; }
+    .hl-row { background: rgba(0, 245, 212, 0.06); }
+    .win { color: var(--teal); font-weight: 700; }
+
+    /* Code Cards */
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 560px) {
+      .code-grid { grid-template-columns: 1fr; }
+    }
+    .code-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--teal); color: var(--teal); }
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.3px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    footer {
+      padding: 56px 0 48px;
+      color: var(--muted);
+      font-size: 13.5px;
+      border-top: 1px solid var(--border);
+      margin-top: 56px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="eyebrow">Causal World Models in JEPA · Two-Paper Open-Source Program</div>
+      <h1>ACE-JEPA &amp; BACE-JEPA</h1>
+      <p class="subtitle">
+        Compact, mathematically grounded counterfactual-energy objectives resolving the
+        <strong>Predictability–Controllability</strong> and <strong>History–Leakage</strong> dilemmas in
+        decoder-free, reward-free, slot-free, EMA-free Joint-Embedding Predictive Architectures.
+      </p>
+      <p class="author">
+        <strong>Michiel Kosters</strong> &nbsp;·&nbsp; Built with Gemini Neon &nbsp;·&nbsp; Open-Source PyTorch
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/michielkosters/jepa">GitHub Hub</a>
+        <a class="btn" href="https://github.com/michielkosters/ace-jepa/blob/main/paper/main.pdf">Paper 1: ACE-JEPA (PDF)</a>
+        <a class="btn" href="https://github.com/michielkosters/bace-jepa/blob/main/paper/main.pdf">Paper 2: BACE-JEPA (PDF)</a>
+        <a class="btn" href="https://github.com/michielkosters/ace-jepa">ACE-JEPA Code</a>
+        <a class="btn" href="https://github.com/michielkosters/bace-jepa">BACE-JEPA Code</a>
+        <a class="btn" href="#bibtex">BibTeX</a>
+      </div>
+
+      <div class="hero-video-wrap">
+        <video autoplay loop muted playsinline controls poster="">
+          <source src="assets/jepa_launch_reel.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </header>
+
+    <section id="demos">
+      <h2>Live World-Model Showdowns (30 FPS &amp; Real-World Robotics)</h2>
+      <p class="sec-lead">
+        Every clip below is rendered directly from our trained models on held-out episodes—zero pixel decoders, zero rewards, zero system-ID labels, and zero EMA.
+      </p>
+      <div class="video-grid">
+        <div class="video-card">
+          <video autoplay loop muted playsinline controls>
+            <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/bace_viral_30fps.mp4" type="video/mp4" />
+          </video>
+          <div class="cap">
+            <span class="badge badge-teal">Paper 2 · BACE-JEPA (30 FPS)</span>
+            <h3>Tracking Behind Solid Walls &amp; Giant Distractors</h3>
+            <p>SOTA <code>RNN-LeWM</code> gets hypnotized by the giant plasma distractor (<strong>1.0%</strong> visual MPC). <strong>BACE-JEPA</strong> stays locked dead-center behind the opaque wall via causal belief (<strong>42.2%</strong> visual MPC vs. <strong>0.5%</strong> <code>Pixel-Recon RSSM</code>).</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <video autoplay loop muted playsinline controls>
+            <source src="https://raw.githubusercontent.com/michielkosters/ace-jepa/main/paper/ace_jepa_clear.mp4" type="video/mp4" />
+          </video>
+          <div class="cap">
+            <span class="badge badge-sky">Paper 1 · ACE-JEPA (3D Manipulation)</span>
+            <h3>3D OGBench-Cube Amid Chaotic DAVIS-2017 Videos</h3>
+            <p><code>LeWorldModel</code> fills its latent space with background video (<strong>21.4%</strong> EE MPC). <strong>ACE-JEPA</strong> cancels distractors algebraically per sample, focusing <strong>46.1%</strong> causal attention on the 3D arm &amp; cube (<strong>2.83×</strong> LeWM).</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <video autoplay loop muted playsinline controls>
+            <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/mujoco_davis_demo.mp4" type="video/mp4" />
+          </video>
+          <div class="cap">
+            <span class="badge badge-teal">Paper 2 · BACE-JEPA (Hidden Physics)</span>
+            <h3>3D MuJoCo + Unseen DAVIS-2017 + Invisible Torque Bias</h3>
+            <p>Zero-shot closed-loop 3D CEM MPC toward a goal rendered on a <em>different</em> unseen video. <strong>BACE-JEPA</strong> infers the strictly invisible actuator torque bias online (bottom-center compass) while matching the 3D pose.</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <video autoplay loop muted playsinline controls>
+            <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/droid_blackout_demo.mp4" type="video/mp4" />
+          </video>
+          <div class="cap">
+            <span class="badge badge-teal">Paper 2 · Real-World DROID (224×224)</span>
+            <h3>Real-World Robotics Lab Camera-Blackout Stress Test</h3>
+            <p>Frozen <code>DINOv2-Small</code> on 98 real labs (<code>lerobot/droid_100</code>). Emergent causal attention locks strictly onto the robot arm, and belief memory tracks 7-DoF state through 2–3 frame blackouts (<strong>3.3×</strong> occluded arm R² over matched recurrent baselines).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capability">
+      <h2>The 3-Tier Causal Capability Matrix</h2>
+      <p class="sec-lead">
+        <code>BACE-JEPA</code> embeds <code>ACE-JEPA</code>'s memoryless observation encoder <em>y<sub>t</sub></em> inside a 1-line Residual Belief <em>b<sub>t</sub> = [y<sub>t</sub>, m<sub>t</sub>]</em>, preventing catastrophic action-leakage structurally.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Tier 1 (Agent)</th>
+              <th>Tier 2 (Hazards &amp; Contact)</th>
+              <th>Tier 3 (Hidden Physics &amp; Occlusion)</th>
+              <th>Distractor Rejection</th>
+              <th>Zero Action-Leakage</th>
+              <th>Occluded DROID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>LeWM / RNN-LeWM</code> (SIGReg)</td>
+              <td>❌ Shortcut</td>
+              <td>❌ Collapses</td>
+              <td>❌ Distractor memory</td>
+              <td>❌ Fails</td>
+              <td>✅ LeWM / ⚠️ RNN-LeWM leaks <em>a<sub>t</sub></em></td>
+              <td>❌ Weak</td>
+            </tr>
+            <tr>
+              <td><code>Obs / Pixel-Recon RSSM</code></td>
+              <td>⚠️ Area bias</td>
+              <td>❌ Area bias</td>
+              <td>❌ 0.5% RGB MPC</td>
+              <td>❌ Fails</td>
+              <td>✅ Pixel target</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><code>Naive-Rec-ACE</code> (<em>b<sub>t</sub>→b<sub>t+k</sub></em>)</td>
+              <td>❌ 99.4% blind</td>
+              <td>❌ Collapses</td>
+              <td>❌ Action-leakage</td>
+              <td>⚠️ Copies <em>a<sub>t</sub></em></td>
+              <td>❌ Catastrophic</td>
+              <td>❌ Weak</td>
+            </tr>
+            <tr>
+              <td><strong>ACE-JEPA</strong> (Paper 1, MDPs)</td>
+              <td>✅ Exact</td>
+              <td>✅ Proven (4.16× Push-T)</td>
+              <td>❌ Memoryless</td>
+              <td>✅ Exact cancel</td>
+              <td>✅ Memoryless</td>
+              <td>❌ Collapses</td>
+            </tr>
+            <tr class="hl-row">
+              <td><strong class="win">BACE-JEPA (ACE + Residual Belief)</strong></td>
+              <td class="win">✅ Preserved</td>
+              <td class="win">✅ Inherited via <em>y<sub>t</sub></em></td>
+              <td class="win">✅ Proven (R²(u)=0.951)</td>
+              <td class="win">✅ Exact cancel</td>
+              <td class="win">✅ Structural</td>
+              <td class="win">✅ #1 (3.3× Arm)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="code">
+      <h2>Short &amp; Sweet: Drop-In PyTorch</h2>
+      <p class="sec-lead">Install either package directly from GitHub with zero extra dependencies beyond PyTorch 2.x.</p>
+      <div class="code-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span>Paper 1 · ACE-JEPA (MDPs)</span>
+            <button class="copy-btn" onclick="copyText('code-ace', this)">Copy</button>
+          </div>
+          <pre id="code-ace">pip install git+https://github.com/michielkosters/ace-jepa.git
+
+from ace_jepa import ace_jepa_loss
+
+# Counterfactual action InfoNCE through frozen predictor
+# + smooth scale-free self-gated Gaussian IB
+loss, metrics = ace_jepa_loss(enc, pred, x_seq, a_seq, n_neg=63)
+loss.backward()</pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>Paper 2 · BACE-JEPA (POMDPs)</span>
+            <button class="copy-btn" onclick="copyText('code-bace', this)">Copy</button>
+          </div>
+          <pre id="code-bace">pip install git+https://github.com/michielkosters/bace-jepa.git
+
+from bace_jepa import bace_jepa_loss
+
+# Strictly action-free observation targets y_{t+k}
+# + 1-line Residual Belief b_t = [y_t, m_t]
+loss, metrics = bace_jepa_loss(
+    obs_enc, belief_enc, dyn_pred, obs_readout,
+    x_seq, a_seq, t_anchor=16, n_neg=63,
+)
+loss.backward()</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="bibtex">
+      <h2>Citations</h2>
+      <div class="code-card">
+        <div class="code-head">
+          <span>BibTeX (ACE-JEPA &amp; BACE-JEPA)</span>
+          <button class="copy-btn" onclick="copyText('bib-block', this)">Copy BibTeX</button>
+        </div>
+        <pre id="bib-block">@misc{kosters2026acejepa,
+  author = {Kosters, Michiel},
+  title  = {ACE-JEPA: Resolving the Predictability--Controllability Dilemma via Action-Counterfactual Energy World Modeling},
+  year   = {2026},
+  url    = {https://github.com/michielkosters/ace-jepa}
+}
+
+@misc{kosters2026bacejepa,
+  author = {Kosters, Michiel},
+  title  = {BACE-JEPA: Resolving the History--Leakage Dilemma in Partially Observable World Models via Asymmetric Belief--Observation Counterfactual Energy},
+  year   = {2026},
+  url    = {https://github.com/michielkosters/bace-jepa}
+}</pre>
+      </div>
+    </section>
+
+    <footer>
+      <strong>AI Assistance Disclosure:</strong> Both papers, codebases, and this project page were developed with the assistance of <strong>Gemini Neon</strong>, with all empirical results executed and verified on local Apple Silicon (MPS) and Google Colab Tesla T4 GPU hardware.
+    </footer>
+  </div>
+
+  <script>
+    function copyText(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => { btn.innerText = prev; }, 1400);
+      });
+    }
+  </script>
+</body>
+</html>
