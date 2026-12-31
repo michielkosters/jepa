@@ -207,12 +207,15 @@
           if (keys['arrowup'] || keys['w']) ay += 0.9;
           if (keys['arrowdown'] || keys['s']) ay -= 0.9;
         } else {
-          // Pure belief-only active evasion: thrust away from decoded asteroid seHat + tangent dodge!
-          const dx = est.sx - est.ax, dy = est.sy - est.ay;
-          const dist = Math.hypot(dx, dy) + 1e-4;
-          const ux = dx / dist, uy = dy / dist;
-          ax = Math.max(-1, Math.min(1, 2.2 * ux - 0.7 * uy - 0.15 * est.sx));
-          ay = Math.max(-1, Math.min(1, 2.2 * uy + 0.7 * ux - 0.15 * est.sy));
+          // 100% fair representation-only evasion: pick quadrant farthest from decoded asteroid seHat & steer using scHat!
+          const corners = [[-0.65,-0.65], [-0.65,0.65], [0.65,-0.65], [0.65,0.65]];
+          let best = corners[0], bestD = -1;
+          for (const c of corners) {
+            const d2 = Math.hypot(c[0] - est.ax, c[1] - est.ay);
+            if (d2 > bestD) { bestD = d2; best = c; }
+          }
+          ax = Math.max(-1, Math.min(1, (best[0] - 0.82 * est.sx) / 0.24));
+          ay = Math.max(-1, Math.min(1, (best[1] - 0.82 * est.sy) / 0.24));
         }
 
         // Killer asteroid actively chases the ship! Being blind to Tier-2 hazard -> smashed!
