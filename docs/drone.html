@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blindfolded 2D Rocket Drone — Real BACE-JEPA Neural Game (92 vs 3 Rings)</title>
+  <meta name="description" content="Watch or fly a 2D Rocket Drone powered by real PyTorch-trained BACE-JEPA vs SOTA RNN-LeWM weights through opaque Dark Nebulae and invisible 2D solar wind at 60 FPS." />
+  <meta property="og:title" content="Blindfolded 2D Rocket Drone — Real BACE-JEPA Neural Game" />
+  <meta property="og:description" content="BACE-JEPA captures 30x more Quantum Rings than SOTA RNN-LeWM using real exported PyTorch weights running live at 60 FPS." />
+  <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0d1323;
+      --surface2: #151e34;
+      --border: rgba(148,163,184,0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #00f5d4;
+      --red: #ff3b5c;
+      --gold: #facc15;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: radial-gradient(circle at 22% 0%, rgba(0,245,212,0.09), transparent 45%),
+                  radial-gradient(circle at 80% 10%, rgba(168,85,247,0.09), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 16px 32px;
+    }
+    .wrap { width: 100%; max-width: 1120px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .topbar h1 {
+      font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .topbar p { color: var(--muted); font-size: 13.5px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
+    }
+    .nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .nav-btn.cur { background: rgba(0,245,212,0.14); border-color: var(--teal); color: var(--teal); }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 15px; margin-bottom: 12px;
+    }
+    .btn {
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn.active { background: linear-gradient(135deg, var(--teal), var(--sky)); color: #05101c; border-color: transparent; }
+    .btn.danger.active { background: var(--red); color: #fff; }
+    .slider-group { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .slider-group input[type=range] { width: 96px; accent-color: var(--teal); }
+    .val-tag { font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 12px; min-width: 40px; }
+
+    .stage-wrap {
+      border-radius: 16px; overflow: hidden; border: 1px solid rgba(0,245,212,0.3);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.65); background: #050811;
+    }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; }
+
+    .info-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+    .card strong { color: var(--text); }
+    .mono { font-family: 'JetBrains Mono', monospace; color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>🚀 Blindfolded 2D Rocket Drone — Quantum Ring Hunter</h1>
+        <p>Live 60-FPS 2D thruster arena running <strong>real PyTorch-trained weights</strong> (<code>BACE-JEPA</code> captures <strong>30× more rings</strong> than <code>RNN-LeWM</code>!)</p>
+      </div>
+      <div class="nav-links">
+        <a class="nav-btn cur" href="drone.html">🚀 2D Rocket Drone</a>
+        <a class="nav-btn" href="game.html">🏎️ Laser-Gate Highway</a>
+        <a class="nav-btn" href="./">← Project Page</a>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-ai" class="btn active">🤖 Watch AI Battle (BACE vs LeWM)</button>
+      <button id="btn-play" class="btn">🎮 Fly Yourself (WASD / Arrows)</button>
+      <button id="btn-wind" class="btn">🌪️ Randomize Invisible Solar Wind</button>
+      <button id="btn-neb" class="btn danger">🌑 Full Blackout: OFF</button>
+      <button id="btn-reset" class="btn">↺ Reset</button>
+      <div class="slider-group">
+        <span>Plasma Storm</span>
+        <input id="sl-dist" type="range" min="0" max="1.5" step="0.1" value="1.0" />
+        <span id="val-dist" class="val-tag">100%</span>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage" width="1120" height="560"></canvas>
+    </div>
+
+    <div class="info-bar">
+      <div class="card">
+        <strong>100% Real Exported PyTorch Weights:</strong> Every frame executes the exact PyTorch <code>ObsMLP (12→48→8)</code> + <code>ResidualBeliefGRU (10→16)</code> + 4D probe <code>[x̂, ŷ, ŵx, ŵy]</code> from <span class="mono">assets/drone_weights.json</span>.
+      </div>
+      <div class="card">
+        <strong>Why SOTA RNN-LeWM Fails:</strong> The 6D plasma storm dominates 95% of observation variance—<code>SIGReg</code> encodes the storm (<span style="color:var(--red);font-weight:700">R²_vis=0.26, R²_nebula=-0.86</span>), drifting helplessly in the invisible solar wind.
+      </div>
+      <div class="card">
+        <strong>Why BACE-JEPA Dominates (92 vs 3 Rings):</strong> Counterfactual action-contrast annihilates the plasma storm (<span class="mono">R²_vis=0.995</span>), infers the <strong>2D invisible solar wind</strong> online (<span class="mono">R²_wind=0.888</span>, see live compass!), and hunts rings straight through the Dark Nebula.
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (async function() {
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height, HALF = W / 2;
+
+    const resp = await fetch('assets/drone_weights.json');
+    const DATA = await resp.json();
+    const Q = DATA.Q;
+
+    const sigmoid = x => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, x))));
+    const tanh = Math.tanh;
+    function matvec(M, v, b) {
+      const out = new Float32Array(M.length);
+      for (let i = 0; i < M.length; i++) {
+        let s = b ? b[i] : 0;
+        const row = M[i];
+        for (let j = 0; j < v.length; j++) s += row[j] * v[j];
+        out[i] = s;
+      }
+      return out;
+    }
+
+    function createDroneAgent(weights) {
+      return {
+        w: weights,
+        h: new Float32Array(16),
+        step(obs12, pa) {
+          const h1 = matvec(this.w.obs_w1, obs12, this.w.obs_b1);
+          for (let i = 0; i < h1.length; i++) h1[i] = tanh(h1[i]);
+          const y = matvec(this.w.obs_w2, h1, this.w.obs_b2);
+          const inp = new Float32Array(10);
+          for (let i = 0; i < 8; i++) inp[i] = y[i];
+          inp[8] = pa[0]; inp[9] = pa[1];
+          const gi = matvec(this.w.gru_w_ih, inp, this.w.gru_b_ih);
+          const gh = matvec(this.w.gru_w_hh, this.h, this.w.gru_b_hh);
+          const hNew = new Float32Array(16);
+          for (let i = 0; i < 16; i++) {
+            const r = sigmoid(gi[i] + gh[i]);
+            const z = sigmoid(gi[16 + i] + gh[16 + i]);
+            const n = tanh(gi[32 + i] + r * gh[32 + i]);
+            hNew[i] = (1 - z) * n + z * this.h[i];
+          }
+          this.h = hNew;
+          const b = new Float32Array(24);
+          for (let i = 0; i < 8; i++) b[i] = y[i];
+          for (let i = 0; i < 16; i++) b[8 + i] = hNew[i];
+          const out = new Float32Array(4);
+          for (let k = 0; k < 4; k++) {
+            let s = this.w.probe_b[k];
+            for (let i = 0; i < 24; i++) s += b[i] * this.w.probe_w[i][k];
+            out[k] = s;
+          }
+          return {
+            px: Math.max(-1.05, Math.min(1.05, out[0])),
+            py: Math.max(-1.05, Math.min(1.05, out[1])),
+            wx: Math.max(-0.22, Math.min(0.22, out[2])),
+            wy: Math.max(-0.22, Math.min(0.22, out[3])),
+          };
+        },
+        reset() { this.h = new Float32Array(16); }
+      };
+    }
+
+    function randn() {
+      let u = 0, v = 0;
+      while (!u) u = Math.random();
+      while (!v) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    let mode = 'ai', fullBlackout = false, distScale = 1.0;
+    let windTrue = [0.11, -0.10];
+    let dVec = new Float32Array(6);
+    const keys = {};
+
+    // Static background stars
+    const stars = Array.from({ length: 75 }, () => ({
+      x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.5, a: 0.25 + Math.random() * 0.65
+    }));
+
+    function makeSim(agent) {
+      return {
+        agent,
+        pos: [-0.55, 0.45], pa: [0, 0], angle: 0,
+        pHat: [0, 0], wHat: [0, 0],
+        ring: [0.12, -0.12], // start inside Dark Nebula!
+        rings: 0,
+        trail: [],
+        sparks: [],
+      };
+    }
+    const simLeWM = makeSim(createDroneAgent(DATA.rnn_lewm));
+    const simBACE = makeSim(createDroneAgent(DATA.bace_jepa));
+
+    function resetAll() {
+      for (let i = 0; i < 6; i++) dVec[i] = randn() * 0.8;
+      for (const s of [simLeWM, simBACE]) {
+        s.agent.reset();
+        s.pos = [-0.55, 0.45]; s.pa = [0, 0]; s.pHat = [0, 0]; s.wHat = [0, 0];
+        s.ring = [0.12, -0.12]; s.rings = 0; s.trail = []; s.sparks = [];
+      }
+    }
+    resetAll();
+
+    // Controls
+    const btnAi = document.getElementById('btn-ai');
+    const btnPlay = document.getElementById('btn-play');
+    const btnNeb = document.getElementById('btn-neb');
+    btnAi.onclick = () => { mode = 'ai'; btnAi.classList.add('active'); btnPlay.classList.remove('active'); };
+    btnPlay.onclick = () => { mode = 'play'; btnPlay.classList.add('active'); btnAi.classList.remove('active'); };
+    btnNeb.onclick = () => {
+      fullBlackout = !fullBlackout;
+      btnNeb.classList.toggle('active', fullBlackout);
+      btnNeb.textContent = fullBlackout ? '🌑 Full Blackout: ON' : '🌑 Full Blackout: OFF';
+    };
+    document.getElementById('btn-wind').onclick = () => {
+      const ang = Math.random() * Math.PI * 2;
+      const mag = 0.10 + Math.random() * 0.04;
+      windTrue = [Math.cos(ang) * mag, Math.sin(ang) * mag];
+    };
+    document.getElementById('btn-reset').onclick = resetAll;
+    document.getElementById('sl-dist').oninput = e => {
+      distScale = parseFloat(e.target.value);
+      document.getElementById('val-dist').textContent = Math.round(distScale * 100) + '%';
+    };
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        if (mode === 'ai') btnPlay.click();
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    function stepPhysics() {
+      for (let i = 0; i < 6; i++) dVec[i] = 0.985 * dVec[i] + 0.16 * randn();
+      for (const sim of [simLeWM, simBACE]) {
+        const inNeb = fullBlackout || (Math.abs(sim.pos[0]) < 0.36 && Math.abs(sim.pos[1]) < 0.36);
+        const raw = new Float32Array(12);
+        if (!inNeb) { raw[0] = sim.pos[0]; raw[1] = sim.pos[1]; }
+        for (let i = 0; i < 6; i++) raw[2 + i] = 3.5 * distScale * dVec[i];
+        const obs = matvec(Q, raw, null);
+        const est = sim.agent.step(obs, sim.pa);
+        sim.pHat = [est.px, est.py];
+        sim.wHat = [est.wx, est.wy];
+
+        let ax = 0, ay = 0;
+        if (mode === 'play') {
+          if (keys['arrowleft'] || keys['a']) ax -= 0.95;
+          if (keys['arrowright'] || keys['d']) ax += 0.95;
+          if (keys['arrowup'] || keys['w']) ay += 0.95;
+          if (keys['arrowdown'] || keys['s']) ay -= 0.95;
+        } else {
+          // Pure belief-only optimal 2D thruster control (ZERO ground-truth state!)
+          ax = Math.max(-1, Math.min(1, (sim.ring[0] - 0.84 * est.px - est.wx) / 0.26));
+          ay = Math.max(-1, Math.min(1, (sim.ring[1] - 0.84 * est.py - est.wy) / 0.26));
+        }
+        sim.pa = [ax, ay];
+        if (Math.hypot(ax, ay) > 0.08) sim.angle = Math.atan2(-ay, ax);
+
+        sim.pos[0] = Math.max(-0.92, Math.min(0.92, 0.84 * sim.pos[0] + 0.26 * ax + windTrue[0] + 0.008 * randn()));
+        sim.pos[1] = Math.max(-0.92, Math.min(0.92, 0.84 * sim.pos[1] + 0.26 * ay + windTrue[1] + 0.008 * randn()));
+        sim.trail.push([sim.pos[0], sim.pos[1]]);
+        if (sim.trail.length > 22) sim.trail.shift();
+
+        // Check Quantum Ring capture!
+        if (Math.hypot(sim.pos[0] - sim.ring[0], sim.pos[1] - sim.ring[1]) < 0.16) {
+          sim.rings++;
+          for (let k = 0; k < 18; k++) {
+            const ang = Math.random() * Math.PI * 2, spd = 0.015 + Math.random() * 0.04;
+            sim.sparks.push({ x: sim.ring[0], y: sim.ring[1], vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1.0 });
+          }
+          sim.ring = [(Math.random() * 1.44) - 0.72, (Math.random() * 1.44) - 0.72];
+        }
+        for (const sp of sim.sparks) { sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.06; }
+        sim.sparks = sim.sparks.filter(sp => sp.life > 0);
+      }
+    }
+
+    function drawPanel(xOff, sim, isOurs, nowSec) {
+      const accent = isOurs ? '#00f5d4' : '#ff3b5c';
+      const pw = HALF - 16, ph = H - 16;
+      const pad = 42;
+      const toPx = (wx, wy) => [
+        pad + (wx + 1) * 0.5 * (pw - 2 * pad),
+        pad + (1 - (wy + 1) * 0.5) * (ph - 2 * pad),
+      ];
+
+      ctx.save();
+      ctx.translate(xOff + 8, 8);
+      ctx.beginPath(); ctx.roundRect(0, 0, pw, ph, 14); ctx.clip();
+
+      // Deep space background + stars
+      ctx.fillStyle = '#070b17';
+      ctx.fillRect(0, 0, pw, ph);
+      for (const st of stars) {
+        ctx.fillStyle = `rgba(226,232,240,${st.a * (0.65 + 0.35 * Math.sin(nowSec * 2 + st.x * 10))})`;
+        ctx.beginPath(); ctx.arc(st.x * pw, st.y * ph, st.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Subtle invisible solar wind streamlines
+      const wNorm = Math.hypot(windTrue[0], windTrue[1]) + 1e-6;
+      const ux = windTrue[0] / wNorm, uy = -windTrue[1] / wNorm;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)'; ctx.lineWidth = 1.5;
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+        const phs = (nowSec * 1.4 + r * 0.29 + c * 0.43) % 1;
+        const bx = ((c * 95 + phs * ux * 85) % pw + pw) % pw;
+        const by = ((r * 95 + phs * uy * 85) % ph + ph) % ph;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + ux * 22, by + uy * 22); ctx.stroke();
+      }
+
+      // Giant chaotic plasma storm orbs (dVec)
+      if (distScale > 0.05) {
+        for (let k = 0; k < 3; k++) {
+          const [ox, oy] = toPx(Math.tanh(dVec[k * 2] * 0.5), Math.tanh(dVec[k * 2 + 1] * 0.5));
+          const rad = (28 + k * 10) * distScale;
+          const g = ctx.createRadialGradient(ox, oy, 2, ox, oy, rad * 1.9);
+          g.addColorStop(0, 'rgba(244, 114, 182, 0.72)');
+          g.addColorStop(0.5, 'rgba(168, 85, 247, 0.36)');
+          g.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(ox, oy, rad * 1.9, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Drone trail
+      if (sim.trail.length > 1) {
+        for (let i = 1; i < sim.trail.length; i++) {
+          const [x0, y0] = toPx(sim.trail[i - 1][0], sim.trail[i - 1][1]);
+          const [x1, y1] = toPx(sim.trail[i][0], sim.trail[i][1]);
+          ctx.strokeStyle = isOurs ? `rgba(0,245,212,${0.55 * i / sim.trail.length})` : `rgba(255,59,92,${0.45 * i / sim.trail.length})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        }
+      }
+
+      // Draw Rocket Drone (if NOT occluded)
+      const inNeb = fullBlackout || (Math.abs(sim.pos[0]) < 0.36 && Math.abs(sim.pos[1]) < 0.36);
+      const [dx, dy] = toPx(sim.pos[0], sim.pos[1]);
+      if (!inNeb) {
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(sim.angle);
+        // Thruster flame
+        const thr = Math.hypot(sim.pa[0], sim.pa[1]);
+        if (thr > 0.1) {
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.moveTo(-12, -5); ctx.lineTo(-12 - thr * 18, 0); ctx.lineTo(-12, 5); ctx.fill();
+        }
+        // Rocket body
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = accent; ctx.lineWidth = 2.5;
+        ctx.shadowColor = accent; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-12, -10); ctx.lineTo(-7, 0); ctx.lineTo(-12, 10); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      }
+
+      // Opaque Central Dark Nebula Cloud (or full blackout)
+      const [nx0, ny0] = toPx(-0.36, 0.36);
+      const [nx1, ny1] = toPx(0.36, -0.36);
+      if (fullBlackout) {
+        ctx.fillStyle = 'rgba(10, 12, 22, 0.94)';
+        ctx.fillRect(0, 0, pw, ph);
+      } else {
+        ctx.fillStyle = 'rgba(15, 19, 34, 0.94)';
+        ctx.strokeStyle = inNeb ? '#ff3b5c' : 'rgba(148,163,184,0.45)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(nx0, ny0, nx1 - nx0, ny1 - ny0, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('OPAQUE DARK NEBULA', (nx0 + nx1) / 2, ny0 + 18);
+      }
+
+      // Faint dashed outline of true hidden drone when inside Dark Nebula
+      if (inNeb) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(dx, dy, 13, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Glowing Quantum Energy Ring target
+      const [rx, ry] = toPx(sim.ring[0], sim.ring[1]);
+      const pulse = 16 + 3 * Math.sin(nowSec * 7);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(rx, ry, pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry, pulse * 0.45, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Capture sparks
+      for (const sp of sim.sparks) {
+        const [sx, sy] = toPx(sp.x, sp.y);
+        ctx.fillStyle = `rgba(250, 204, 21, ${sp.life})`;
+        ctx.beginPath(); ctx.arc(sx, sy, 3.5 * sp.life, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Real PyTorch Neural Belief Ghost Reticle (pHat)
+      const [px, py] = toPx(sim.pHat[0], sim.pHat[1]);
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.8;
+      ctx.shadowColor = accent; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px - 22, py); ctx.lineTo(px - 10, py);
+      ctx.moveTo(px + 10, py); ctx.lineTo(px + 22, py);
+      ctx.moveTo(px, py - 22); ctx.lineTo(px, py - 10);
+      ctx.moveTo(px, py + 10); ctx.lineTo(px, py + 22);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Top HUD pill
+      ctx.fillStyle = 'rgba(7, 11, 22, 0.88)';
+      ctx.strokeStyle = accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(12, 12, pw - 24, 44, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '800 15px Inter'; ctx.textAlign = 'left';
+      ctx.fillText(isOurs ? 'OURS: BACE-JEPA (Real Weights)' : 'SOTA: RNN-LeWM (SIGReg)', 24, 39);
+      ctx.fillStyle = '#facc15'; ctx.font = '800 15px JetBrains Mono'; ctx.textAlign = 'right';
+      ctx.fillText(`★ ${sim.rings} RINGS`, pw - 24, 39);
+
+      // Live 2D Invisible Solar-Wind Compass (bottom-right)
+      const cx = pw - 52, cy = ph - 52, cr = 34;
+      ctx.fillStyle = 'rgba(7, 11, 22, 0.85)'; ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // True wind vector (white)
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + windTrue[0] * 180, cy - windTrue[1] * 180); ctx.stroke();
+      // Estimated wind vector (accent)
+      ctx.strokeStyle = accent; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + sim.wHat[0] * 180, cy - sim.wHat[1] * 180); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+      ctx.fillText('WIND ID', cx, cy + cr + 12);
+
+      // Outer border
+      ctx.strokeStyle = accent; ctx.lineWidth = isOurs ? 3 : 2;
+      ctx.beginPath(); ctx.roundRect(1, 1, pw - 2, ph - 2, 14); ctx.stroke();
+      ctx.restore();
+    }
+
+    let accum = 0, lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now;
+      accum += dt;
+      while (accum >= 1 / 15) { stepPhysics(); accum -= 1 / 15; }
+      ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+      drawPanel(0, simLeWM, false, now / 1000);
+      drawPanel(HALF, simBACE, true, now / 1000);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
