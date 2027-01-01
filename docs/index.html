@@ -350,7 +350,7 @@
     <section id="demos">
       <h2>Recorded Demos &amp; Benchmark Visualizations</h2>
       <p class="sec-lead">
-        All clips below are generated directly from our trained models on held-out episodes, without pixel decoders, rewards, or EMA target networks. <em>(Clip 4 is a 30-FPS trajectory visualization of held-out 32×32 RGB POMDP episodes.)</em>
+        All clips below are generated directly from our trained models on held-out episodes, without pixel decoders, rewards, or EMA target networks. <em>(Clip 6 is a 30-FPS trajectory visualization of held-out 32×32 RGB POMDP episodes.)</em>
       </p>
       <div class="video-grid">
         <div class="video-card">
@@ -360,7 +360,7 @@
           <div class="cap">
             <span class="badge badge-teal">Paper 3 · Causal-JEPA (Play Live @ 60 FPS)</span>
             <h3>2-Wall S-Maze + Slow Distractors: 0% → 100.0% Geodesic Planning</h3>
-            <p>Shared-encoder H-ACE + 10-line Max-ReLU Quasimetric navigates around both solid walls through giant slow &amp; fast distractors (60/60 goals across 3 seeds vs. 0% Flat ACE / 1.7% H-LeWM).</p>
+            <p>Shared-encoder H-ACE + 10-line Max-ReLU Quasimetric navigates around both solid walls through giant slow &amp; fast distractors (60/60 goals across 3 seeds vs. 0% Flat ACE / 1.7% H-LeWM). <a href="smaze.html" style="color:var(--accent);text-decoration:none;"><strong>Play in browser (60 FPS) →</strong></a></p>
           </div>
         </div>
         <div class="video-card">
@@ -629,6 +629,32 @@ with freeze_params(dyn_pred, obs_readout):
 
 g = torch.sigmoid(20.0 * (0.90 - loss_cf.detach() / math.log(1 + K)))
 loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(2).sum(-1).mean() + beta_b * b_t.pow(2).sum(-1).mean())</pre>
+        </div>
+
+        <div class="code-card" style="grid-column: 1 / -1;">
+          <div class="code-head">
+            <span>Paper 3 · Causal-JEPA (Unified Main Package: BACE + DML Backdoor/Lag + Additive CRPS + H-ACE)</span>
+            <button class="copy-btn" onclick="copyText('code-causal', this)">Copy</button>
+          </div>
+          <pre id="code-causal"># Exact core additions on top of BACE-JEPA (full package: causal_jepa/loss.py):
+# 1. Axis 2 — Cross-Fitted DML Backdoor Negatives (alpha = clip(R^2_OOF, 0, 1))
+a_prop = mu_oof[:, None] + std_oof[:, None] * (a0 - mu_oof)[neg_idx]   # residual-matched under q_OOF(a|x)
+a_neg0 = torch.where(torch.rand(B, K, 1, device=a0.device) &lt; alpha, a_prop, a0[neg_idx])
+
+# 2. Axis 3 — Additive Coordinate-wise Smooth CRPS (V-statistic, strictly proper on M particles)
+def additive_crps_vstat(particles, target, eps=1e-3):                  # particles: (..., M, D)
+    term1 = torch.sqrt((particles - target.unsqueeze(-2)).pow(2) + eps**2).mean(dim=-2)
+    diff  = particles.unsqueeze(-2) - particles.unsqueeze(-3)          # (..., M, M, D)
+    term2 = 0.5 * torch.sqrt(diff.pow(2) + eps**2).mean(dim=(-2, -3))  # 1/(2M^2) V-statistic
+    return (term1 - term2).sum(dim=-1)                                 # additive -&gt; exact distractor cancel
+
+# 3. Axis 4 — 10-Line Non-Saturating Max-ReLU Quasimetric Head (MRN / IQE-inspired)
+def max_relu_quasimetric(u1, u2):                                      # u1, u2: (..., n_groups, group_size)
+    return F.relu(u1 - u2).max(dim=-1).values.mean(dim=-1)             # d(z,z)=0 &amp; triangle inequality!
+
+# Drop-in call: pip install git+https://github.com/michielkosters/causal-jepa.git
+loss, metrics = causal_jepa_loss(obs_enc, belief_enc, dyn_pred, readout, x_seq, a_seq,
+                                 t_anchor=t_anc, n_neg=31, lag=1, mu_oof=mu_oof, std_oof=std_oof, alpha_dml=alpha)</pre>
         </div>
       </div>
     </section>

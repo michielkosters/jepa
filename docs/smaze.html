@@ -144,8 +144,7 @@
 <script>
 const W1 = { x0: -1.0, x1: 0.32, y0: -0.36, y1: -0.24 };
 const W2 = { x0: -0.32, x1: 1.0, y0: 0.24, y1: 0.36 };
-const STEP_SCALE = 0.055; // smooth 60-FPS visual step (scaled down from 0.16 training macro-step)
-const PLAN_SCALE = 0.16;
+const STEP_SCALE = 0.055; // smooth 60-FPS visual step
 
 let WEIGHTS = null;
 let showHeat = true, showDist = true, paused = false;
@@ -254,10 +253,9 @@ function planAction(ag, m) {
   for (let i = 0; i < DIRS.length; i++) {
     const a1 = DIRS[i];
     const z1 = predict(m, z0, a1);
-    const z2 = predict(m, z1, a1);
     const c = ag.useQ
-      ? qDistFromEmbed(qEmbed(m, z2), ug, m.q.n_groups, m.q.group_size)
-      : l2Dist(z2, zg);
+      ? qDistFromEmbed(qEmbed(m, z1), ug, m.q.n_groups, m.q.group_size)
+      : l2Dist(z1, zg);
     if (c < bestC) { bestC = c; bestA = a1; }
   }
   return bestA;
@@ -275,9 +273,9 @@ function recomputeHeatmaps() {
     const vals = new Float32Array(G * G);
     let mn = 1e9, mx = -1e9;
     for (let gy = 0; gy < G; gy++) {
-      const y = -0.92 + (gy + 0.5) * (1.84 / G);
+      const y = -1.0 + (gy + 0.5) * (2.0 / G);
       for (let gx = 0; gx < G; gx++) {
-        const x = -0.92 + (gx + 0.5) * (1.84 / G);
+        const x = -1.0 + (gx + 0.5) * (2.0 / G);
         if (inWall(x, y)) { vals[gy * G + gx] = NaN; continue; }
         const z = encode(m, [x, y], ds, df);
         const v = ag.useQ ? qDistFromEmbed(qEmbed(m, z), ug, m.q.n_groups, m.q.group_size) : Math.sqrt(l2Dist(z, zg));
@@ -458,6 +456,8 @@ fetch("assets/smaze_weights.json").then(r => r.json()).then(w => {
   resetAgents([-0.64, -0.66]);
   recomputeHeatmaps();
   tick();
+}).catch(err => {
+  [0, 1, 2].forEach(i => { document.getElementById("s" + i).textContent = "Failed to load weights: " + err.message; });
 });
 </script>
 </body>

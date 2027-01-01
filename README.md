@@ -126,14 +126,25 @@ loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(
 ### Paper 3 — [`Causal-JEPA`](https://github.com/michielkosters/causal-jepa) (Unified Main Package: `BACE` + DML Backdoor/Lag + Additive CRPS + `H-ACE + MaxReLU-Q`)
 
 ```python
-from causal_jepa import causal_jepa_loss, macro_causal_jepa_loss, MaxReLUQuasimetricHead
+# Exact core additions on top of BACE-JEPA (full package: causal_jepa/loss.py):
+# 1. Axis 2 — Cross-Fitted DML Backdoor Negatives (alpha = clip(R^2_OOF, 0, 1))
+a_prop = mu_oof[:, None] + std_oof[:, None] * (a0 - mu_oof)[neg_idx]   # residual-matched under q_OOF(a|x)
+a_neg0 = torch.where(torch.rand(B, K, 1, device=a0.device) < alpha, a_prop, a0[neg_idx])
 
-# One drop-in loss unifying MDP/POMDP, Cross-Fitted DML Backdoor/Lag, and M-particle Additive Smooth CRPS (V-stat)
-loss, metrics = causal_jepa_loss(
-    obs_enc, belief_enc, dyn_pred, readout, x_seq, a_seq,
-    t_anchor=t_anc, n_neg=31, lag=1,
-    mu_oof=mu_oof, std_oof=std_oof, alpha_dml=alpha,  # alpha = clip(R^2_OOF, 0, 1)
-)
+# 2. Axis 3 — Additive Coordinate-wise Smooth CRPS (V-statistic, strictly proper on M particles)
+def additive_crps_vstat(particles, target, eps=1e-3):                  # particles: (..., M, D)
+    term1 = torch.sqrt((particles - target.unsqueeze(-2)).pow(2) + eps**2).mean(dim=-2)
+    diff  = particles.unsqueeze(-2) - particles.unsqueeze(-3)          # (..., M, M, D)
+    term2 = 0.5 * torch.sqrt(diff.pow(2) + eps**2).mean(dim=(-2, -3))  # 1/(2M^2) V-statistic
+    return (term1 - term2).sum(dim=-1)                                 # additive -> exact distractor cancel
+
+# 3. Axis 4 — 10-Line Non-Saturating Max-ReLU Quasimetric Head (MRN / IQE-inspired)
+def max_relu_quasimetric(u1, u2):                                      # u1, u2: (..., n_groups, group_size)
+    return F.relu(u1 - u2).max(dim=-1).values.mean(dim=-1)             # d(z,z)=0 & triangle inequality!
+
+# Drop-in call: pip install git+https://github.com/michielkosters/causal-jepa.git
+loss, metrics = causal_jepa_loss(obs_enc, belief_enc, dyn_pred, readout, x_seq, a_seq,
+                                 t_anchor=t_anc, n_neg=31, lag=1, mu_oof=mu_oof, std_oof=std_oof, alpha_dml=alpha)
 ```
 
 > **Unified View:** **`Causal-JEPA`** (`michielkosters/causal-jepa`) is the unified drop-in implementation of all three papers: setting `belief_enc=None, lag=0, M=1, alpha_dml=0` reduces it to `ACE-JEPA` (Paper 1); enabling `belief_enc` recovers `BACE-JEPA` (Paper 2); enabling `alpha_dml` + `lag=1` + `M>1` Additive CRPS + `H-ACE + MaxReLU-Q` unlocks all four orthogonal axes.
@@ -184,7 +195,7 @@ These are compact, task-specific world models rather than general-purpose founda
 
 - **18.6K-param (`73 KB`) control `BACE-JEPA` (1 CPU thread):** `0.016 ms` belief step; `0.058 ms` for an 8-ray $H=6$ counterfactual rollout.
 - **668K-param (`2.55 MB`) `64×64` RGB CNN `BACE-JEPA` (Apple Silicon MPS):** `0.153 ms` per CNN + belief step.
-- **Browser demos:** `1.4K–5.9K` exported float parameters (`91–255 KB` JSON), running live at 60 FPS in plain JS.
+- **Browser demos:** `1.4K–29K` exported float parameters (`91 KB–2.0 MB` JSON), running live at 60 FPS in plain JS.
 - **Training:** `98`-episode `DROID` `224×224` (frozen `DINOv2-Small`) trains in `~2.3 min`/seed on laptop MPS.
 
 *(VLAs and pixel-diffusion world models target a much broader problem—open-vocabulary semantics and video synthesis—at higher latency and memory; small decoder-free latent JEPAs are complementary as low-level dynamics/belief modules.)*
