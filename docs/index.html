@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch</title>
-  <meta name="description" content="Compact, mathematically grounded counterfactual-energy objectives for decoder-free, reward-free, EMA-free JEPA world models across MDPs and POMDPs." />
+  <title>Causal-JEPA Suite — ACE-JEPA, BACE-JEPA &amp; Causal-JEPA in PyTorch</title>
+  <meta name="description" content="Three-paper open-source PyTorch program resolving 5 core dilemmas in decoder-free, reward-free, EMA-free JEPA world models." />
   <link rel="canonical" href="https://michielkosters.github.io/jepa/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://michielkosters.github.io/jepa/" />
-  <meta property="og:title" content="ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch" />
-  <meta property="og:description" content="Compact drop-in counterfactual-energy objectives resolving the Predictability–Controllability and History–Leakage dilemmas in decoder-free, reward-free JEPAs." />
+  <meta property="og:title" content="Causal-JEPA Suite — ACE-JEPA, BACE-JEPA &amp; Causal-JEPA in PyTorch" />
+  <meta property="og:description" content="Compact drop-in counterfactual-energy objectives resolving 5 core dilemmas in decoder-free, reward-free JEPAs, with 6 live 60-FPS browser demos." />
   <meta property="og:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ACE-JEPA &amp; BACE-JEPA — Causal World Models in PyTorch" />
+  <meta name="twitter:title" content="Causal-JEPA Suite — ACE-JEPA, BACE-JEPA &amp; Causal-JEPA in PyTorch" />
   <meta name="twitter:description" content="Zero pixel decoders, zero rewards, zero EMA. Live 30-FPS 3D manipulation, behind-wall belief tracking, and real-world DROID blackout demos." />
   <meta name="twitter:image" content="https://michielkosters.github.io/jepa/assets/og_preview.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -313,12 +313,13 @@
 <body>
   <div class="container">
     <header class="hero">
-      <div class="eyebrow">Causal World Models in JEPA · Two-Paper Open-Source Program</div>
-      <h1>ACE-JEPA &amp; BACE-JEPA</h1>
+      <div class="eyebrow">Causal World Models in JEPA · Three-Paper Open-Source Program</div>
+      <h1>ACE-JEPA, BACE-JEPA &amp; Causal-JEPA</h1>
       <p class="subtitle">
-        Compact, mathematically grounded counterfactual-energy objectives resolving the
-        <strong>Predictability–Controllability</strong> and <strong>History–Leakage</strong> dilemmas in
-        decoder-free, reward-free, slot-free, EMA-free Joint-Embedding Predictive Architectures.
+        Compact, mathematically grounded counterfactual-energy objectives unifying
+        <strong>State &amp; History (BACE)</strong>, <strong>Offline Causal Actions (DML/Lag)</strong>,
+        <strong>Stochastic Risk (Additive CRPS)</strong>, and <strong>Geodesic Hierarchy (H-ACE + MaxReLU-Q)</strong>
+        in decoder-free, reward-free, EMA-free PyTorch world models.
       </p>
       <p class="author">
         <strong>Michiel Kosters</strong> &nbsp;·&nbsp; Built with Gemini Neon &nbsp;·&nbsp; Open-Source PyTorch
@@ -331,6 +332,7 @@
       </div>
       <div class="cta-group-label">Play Live 60-FPS Neural Demos (Real Exported PyTorch Weights · Runs Locally in Browser)</div>
       <div class="cta-row demos-row">
+        <a class="btn btn-demo" href="smaze.html">🧭 2-Wall S-Maze + Quasimetric →</a>
         <a class="btn btn-demo" href="drone.html">🚀 2D Rocket Drone →</a>
         <a class="btn btn-demo" href="robot.html">🦾 Blindfolded Robot Arm →</a>
         <a class="btn btn-demo" href="asteroids.html">☄️ Tier-2 Asteroids →</a>
@@ -351,6 +353,26 @@
         All clips below are generated directly from our trained models on held-out episodes, without pixel decoders, rewards, or EMA target networks. <em>(Clip 4 is a 30-FPS trajectory visualization of held-out 32×32 RGB POMDP episodes.)</em>
       </p>
       <div class="video-grid">
+        <div class="video-card">
+          <video autoplay loop muted playsinline controls preload="metadata">
+            <source src="https://raw.githubusercontent.com/michielkosters/causal-jepa/main/assets/smaze_geodesic_demo.mp4" type="video/mp4" />
+          </video>
+          <div class="cap">
+            <span class="badge badge-teal">Paper 3 · Causal-JEPA (Play Live @ 60 FPS)</span>
+            <h3>2-Wall S-Maze + Slow Distractors: 0% → 100.0% Geodesic Planning</h3>
+            <p>Shared-encoder H-ACE + 10-line Max-ReLU Quasimetric navigates around both solid walls through giant slow &amp; fast distractors (60/60 goals across 3 seeds vs. 0% Flat ACE / 1.7% H-LeWM).</p>
+          </div>
+        </div>
+        <div class="video-card">
+          <video autoplay loop muted playsinline controls preload="metadata">
+            <source src="https://raw.githubusercontent.com/michielkosters/causal-jepa/main/assets/metaworld_cem_demo.mp4" type="video/mp4" />
+          </video>
+          <div class="cap">
+            <span class="badge badge-teal">Paper 3 · Official Meta-World v3 (Offline)</span>
+            <h3>Official Meta-World v3: Closed-Loop Shifted-Goal Visual CEM</h3>
+            <p>Pure latent-space visual planning trained strictly on fixed-offline expert demos (64² CNN &amp; 224² DINOv2-Small on NVIDIA L4 GPU), beating LeWM and offline A²-JEPA on 3-task &amp; 4-task mean CEM.</p>
+          </div>
+        </div>
         <div class="video-card">
           <video autoplay loop muted playsinline controls preload="metadata">
             <source src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/drone_ring_hunter_30fps.mp4" type="video/mp4" />
@@ -497,7 +519,7 @@
               <td>-0.009 arm R²</td>
             </tr>
             <tr class="hl-row">
-              <td><strong class="win">BACE-JEPA (ACE + Residual Belief)</strong></td>
+              <td><strong class="win">BACE-JEPA (Paper 2 · POMDPs)</strong></td>
               <td class="win">Preserved via <em>y<sub>t</sub></em></td>
               <td class="win">Inherited via <em>y<sub>t</sub></em>*</td>
               <td class="win">Tested (R²(u)=0.951)</td>
@@ -505,11 +527,20 @@
               <td class="win">Structural (∂y/∂a ≡ 0)</td>
               <td class="win">0.114 arm R² (3.3× rec.)</td>
             </tr>
+            <tr class="hl-row">
+              <td><strong class="win">Causal-JEPA (Paper 3 · Unified Main)</strong></td>
+              <td class="win">Strong (0.998)</td>
+              <td class="win">Meta-World 224² DINOv2</td>
+              <td class="win">BACE + DML + CRPS + H-ACE</td>
+              <td class="win">Policy-conf., shake &amp; slow</td>
+              <td class="win">Structural (∂y/∂a ≡ 0)</td>
+              <td class="win">53–665×↓ 3-step MSE</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p style="font-size: 13px; color: var(--muted); margin-top: -12px;">
-        <em>*Note: Tier-2 exogenous hazards are benchmarked in Paper 1 (ACE-JEPA); Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (BACE-JEPA). <strong>Scope &amp; Limitations:</strong> All experiments are small-scale (Apple Silicon MPS / single T4, 3–5 seeds, 98 DROID episodes with frozen DINOv2-Small) and self-reported; independent replication and larger-scale closed-loop manipulation benchmarks remain open work.</em>
+        <em>*Note: Tier-2 exogenous hazards are benchmarked in Paper 1 (ACE-JEPA); Tier-3 hidden physics &amp; occlusion in Paper 2 (BACE-JEPA); offline policy confounding, camera shake, multimodal stochasticity, slow distractors, and Official Meta-World v3 / DROID-100 on NVIDIA L4 GPUs in Paper 3 (Causal-JEPA). <strong>Scope &amp; Limitations:</strong> Experiments run on Apple Silicon MPS and Google Colab T4/L4 GPUs (3–5 seeds, 98 DROID episodes); independent replication and 10,000+ real-robot episode scaling remain open work.</em>
       </p>
     </section>
 
@@ -543,7 +574,7 @@
 
     <section id="code">
       <h2>The Complete Objectives (15 Lines of PyTorch)</h2>
-      <p class="sec-lead">No pixel decoders, no EMA target networks, no object slots, and no auxiliary inverse-dynamics heads. Or install via <code>pip install git+https://github.com/michielkosters/{ace,bace}-jepa.git</code>.</p>
+      <p class="sec-lead">No pixel decoders, no EMA target networks, no object slots, and no auxiliary inverse-dynamics heads. Install the unified package via <code>pip install git+https://github.com/michielkosters/causal-jepa.git</code> (or Paper 1/2 via <code>{ace,bace}-jepa.git</code>).</p>
       <div class="code-grid">
         <div class="code-card">
           <div class="code-head">
@@ -606,7 +637,7 @@ loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(
       <h2>Citations</h2>
       <div class="code-card">
         <div class="code-head">
-          <span>BibTeX (ACE-JEPA &amp; BACE-JEPA)</span>
+          <span>BibTeX (ACE-JEPA, BACE-JEPA &amp; Causal-JEPA)</span>
           <button class="copy-btn" onclick="copyText('bib-block', this)">Copy BibTeX</button>
         </div>
         <pre id="bib-block">@misc{kosters2026acejepa,
@@ -621,12 +652,19 @@ loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(
   title  = {BACE-JEPA: Resolving the History--Leakage Dilemma in Partially Observable World Models via Asymmetric Belief--Observation Counterfactual Energy},
   year   = {2026},
   url    = {https://github.com/michielkosters/bace-jepa}
+}
+
+@misc{kosters2026causaljepa,
+  author = {Kosters, Michiel},
+  title  = {Causal-JEPA: Unifying State, History, Interventional Action, Stochastic Risk, and Hierarchical Planning in Decoder-Free World Models},
+  year   = {2026},
+  url    = {https://github.com/michielkosters/causal-jepa}
 }</pre>
       </div>
     </section>
 
     <footer>
-      <strong>AI Assistance Disclosure:</strong> Both papers, codebases, and this project page were developed with the assistance of <strong>Gemini Neon</strong>, with all empirical results executed and verified on local Apple Silicon (MPS) and Google Colab Tesla T4 GPU hardware.
+      <strong>AI Assistance Disclosure:</strong> All three papers, codebases, and this project page were developed with the assistance of <strong>Gemini Neon</strong>, with all empirical results executed and verified on local Apple Silicon (MPS) and Google Colab Tesla T4 / NVIDIA L4 GPU hardware.
     </footer>
   </div>
 

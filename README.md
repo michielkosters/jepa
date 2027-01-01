@@ -1,35 +1,50 @@
-# Causal World Models in JEPA (`ACE-JEPA` & `BACE-JEPA`)
+# Causal World Models in JEPA (`ACE-JEPA`, `BACE-JEPA` & `Causal-JEPA`)
 
-> 🌐 **Live Interactive Project Website & 60-FPS Neural Demos:** **[https://michielkosters.github.io/jepa](https://michielkosters.github.io/jepa)**
+> 🌐 **Main Index & Live 60-FPS Neural Demos:** **[https://michielkosters.github.io/jepa](https://michielkosters.github.io/jepa)**  
+> ⭐ **Start here for code:** [**`causal-jepa`**](https://github.com/michielkosters/causal-jepa) *(Paper 3 — the unified main PyTorch package)*
 
 [![Project Website](https://img.shields.io/badge/🌐%20Live%20Website-michielkosters.github.io%2Fjepa-00f5d4.svg)](https://michielkosters.github.io/jepa)
-[![Play Live Game](https://img.shields.io/badge/🚀%20Play%20Live-2D%20Rocket%20Drone-00bfa5.svg)](https://michielkosters.github.io/jepa/drone.html)
+[![Play S-Maze Live](https://img.shields.io/badge/🧭%20Play%20Live-S--Maze%20Quasimetric-34d399.svg)](https://michielkosters.github.io/jepa/smaze.html)
+[![Play Drone Live](https://img.shields.io/badge/🚀%20Play%20Live-2D%20Rocket%20Drone-00bfa5.svg)](https://michielkosters.github.io/jepa/drone.html)
+[![Causal-JEPA CI](https://github.com/michielkosters/causal-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/causal-jepa/actions/workflows/ci.yml)
 [![ACE-JEPA CI](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/ace-jepa/actions/workflows/ci.yml)
 [![BACE-JEPA CI](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/bace-jepa/actions/workflows/ci.yml)
-[![Paper 1: ACE-JEPA](https://img.shields.io/badge/Paper%201-ACE--JEPA%20(MDPs)-00796B.svg)](https://github.com/michielkosters/ace-jepa)
-[![Paper 2: BACE-JEPA](https://img.shields.io/badge/Paper%202-BACE--JEPA%20(POMDPs)-1565C0.svg)](https://github.com/michielkosters/bace-jepa)
-[![Paper 3: Causal-JEPA](https://img.shields.io/badge/Paper%203-Causal--JEPA%20(Unified)-6D28D9.svg)](https://github.com/michielkosters/causal-jepa)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 
-A minimal, mathematically grounded two-paper program targeting the **Predictability–Controllability** and **History–Leakage** dilemmas in **decoder-free, reward-free, slot-free, EMA-free Joint-Embedding Predictive Architectures (JEPAs)**.
+This repository is the **main index and overview hub** for our **three-paper open-source JEPA research program** resolving five core structural dilemmas in **decoder-free, reward-free, slot-free, EMA-free Joint-Embedding Predictive Architectures**:
+
+| Repository | Paper / Scope | Key Contribution | Status |
+| :--- | :--- | :--- | :---: |
+| **[`michielkosters/jepa`](https://github.com/michielkosters/jepa)** *(this repo)* | **Main Index & Live 60-FPS Portal** | Overview, comparison tables, 6 playable browser demos (`michielkosters.github.io/jepa`) | **Start Here** |
+| **[`michielkosters/causal-jepa`](https://github.com/michielkosters/causal-jepa)** | **Paper 3 — `Causal-JEPA` (Unified Main Package)** | Unifies `BACE` + Cross-Fitted DML Backdoor/Lag + Additive Smooth CRPS V-Stat + `H-ACE` + 10-line Max-ReLU Quasimetric | **Main Codebase (`9/9` CI)** |
+| **[`michielkosters/ace-jepa`](https://github.com/michielkosters/ace-jepa)** | **Paper 1 — `ACE-JEPA` (MDPs)** | Resolves the **Predictability–Controllability Dilemma** via Action-Counterfactual Energy | Archived Paper 1 |
+| **[`michielkosters/bace-jepa`](https://github.com/michielkosters/bace-jepa)** | **Paper 2 — `BACE-JEPA` (POMDPs)** | Resolves the **History–Leakage Dilemma** via Asymmetric Action-Free Targets + 1-line Residual Belief | Archived Paper 2 |
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <a href="https://github.com/michielkosters/ace-jepa">
-        <img src="https://raw.githubusercontent.com/michielkosters/ace-jepa/main/paper/ace_jepa_demo.gif" width="100%" alt="ACE-JEPA 3D OGBench-Cube + DAVIS-2017 Demo" />
+    <td align="center" width="33.3%">
+      <a href="https://michielkosters.github.io/jepa/smaze.html">
+        <img src="https://raw.githubusercontent.com/michielkosters/causal-jepa/main/assets/smaze_geodesic_demo.gif" width="100%" alt="Causal-JEPA 2-Wall S-Maze Geodesic Planning" />
       </a>
       <br />
-      <b>Paper 1: <a href="https://github.com/michielkosters/ace-jepa">ACE-JEPA</a> (MDPs)</b><br />
-      <sub>Live 3D visual MPC on OGBench-Cube + DAVIS-2017 dynamic videos</sub>
+      <b>Paper 3: <a href="https://github.com/michielkosters/causal-jepa">Causal-JEPA</a> (Unified)</b><br />
+      <sub>2-Wall S-Maze + Slow Distractors: <b>0% → 100.0%</b> (<a href="https://michielkosters.github.io/jepa/smaze.html">Play Live @ 60 FPS</a>)</sub>
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="33.3%">
+      <a href="https://github.com/michielkosters/causal-jepa">
+        <img src="https://raw.githubusercontent.com/michielkosters/causal-jepa/main/assets/metaworld_cem_demo.gif" width="100%" alt="Causal-JEPA Official Meta-World v3 Visual CEM" />
+      </a>
+      <br />
+      <b>Paper 3: Official Meta-World v3</b><br />
+      <sub>Fixed-offline Shifted-Goal Visual CEM (<code>64²</code> CNN &amp; <code>224²</code> DINOv2 on L4 GPU)</sub>
+    </td>
+    <td align="center" width="33.3%">
       <a href="https://michielkosters.github.io/jepa/drone.html">
         <img src="https://raw.githubusercontent.com/michielkosters/bace-jepa/main/paper/drone_ring_hunter_30fps.gif" width="100%" alt="BACE-JEPA 30-FPS Blindfolded 2D Rocket Drone (40 vs 1 Rings)" />
       </a>
       <br />
       <b>Paper 2: <a href="https://github.com/michielkosters/bace-jepa">BACE-JEPA</a> (POMDPs)</b><br />
-      <sub>30-FPS Blindfolded 2D Rocket Drone: <b>40 vs 1 Rings</b> (<a href="https://michielkosters.github.io/jepa/drone.html">Play Live at 60 FPS</a>)</sub>
+      <sub>Blindfolded 2D Rocket Drone: <b>40 vs 1 Rings</b> (<a href="https://michielkosters.github.io/jepa/drone.html">Play Live @ 60 FPS</a>)</sub>
     </td>
   </tr>
 </table>
@@ -45,8 +60,9 @@ A minimal, mathematically grounded two-paper program targeting the **Predictabil
 | **`Naive-Rec-ACE`** *($b_t \to b_{t+k}$)* | `99.4%` obs-blind | Collapses | Action-leakage trap | Copies $a_t$ | Severe (`ActLeak=0.99`) | `0.034` arm $R^2$ |
 | **[`ACE-JEPA`](https://github.com/michielkosters/ace-jepa)** *(Paper 1, MDPs)* | Strong | Tested (`4.16×` Push-T, `100%` Haz.) | Memoryless | Cancels indep. distractors | None (memoryless) | `-0.009` arm $R^2$ |
 | **[`BACE-JEPA`](https://github.com/michielkosters/bace-jepa)** *(`ACE` + Residual Belief, Paper 2)* | Preserved via $y_t$ | Inherited via shared $y_t$* | Tested (`R²(u)=0.951`, `42.2%` RGB MPC) | Cancels indep. distractors | Structural ($\partial y/\partial a \equiv 0$) | **`0.114`** arm $R^2$ (`3.3×` rec.) |
+| **[`Causal-JEPA`](https://github.com/michielkosters/causal-jepa)** *(Unified, Paper 3 — Main)* | Strong (`0.998`) | Offline Meta-World (`224²` DINOv2) | `BACE` + DML + CRPS + `H-ACE+Q` | Cancels policy-conf., shake & slow | Structural ($\partial y/\partial a \equiv 0$) | **`53–665×↓`** 3-step MSE (`DROID`) |
 
-*\*Tier-2 exogenous hazards are benchmarked in Paper 1 (`ACE-JEPA`); Tier-3 hidden physics and occlusion are benchmarked in Paper 2 (`BACE-JEPA`). **Scope & Limitations:** All experiments are small-scale (Apple Silicon MPS / single T4, 3–5 seeds, 98 DROID episodes with frozen DINOv2-Small) and self-reported; independent replication and larger-scale closed-loop manipulation benchmarks remain open work.*
+*\*Tier-2 exogenous hazards are benchmarked in Paper 1 (`ACE-JEPA`); Tier-3 hidden physics and occlusion in Paper 2 (`BACE-JEPA`); offline policy confounding, transient camera shake, multimodal stochasticity, slow distractors, and Official Meta-World v3 (`64²` CNN & `224²` DINOv2-Small on NVIDIA L4 GPU) in Paper 3 (`Causal-JEPA`). **Scope & Limitations:** Experiments run on Apple Silicon MPS and Google Colab T4/L4 GPUs (3–5 seeds, 98 DROID episodes); independent replication and 10,000+ real-robot episode scaling remain open work.*
 
 ---
 
@@ -107,11 +123,35 @@ g = torch.sigmoid(20.0 * (0.90 - loss_cf.detach() / math.log(1 + K)))
 loss = loss_pred + loss_cf + (lam_anc * g) * loss_anc + g * (beta_y * y_all.pow(2).sum(-1).mean() + beta_b * b_t.pow(2).sum(-1).mean())
 ```
 
-> **Unified View:** `BACE-JEPA` extends `ACE-JEPA` to partially observable worlds—setting memory $m_t = 0$ (and `t_anchor = 0`) reduces `BACE-JEPA` to `ACE-JEPA` (up to frame-averaged rate regularization and readout), while keeping $m_t$ active unlocks Tier-3 hidden physics and occlusion tracking with zero pixel decoders, zero system-ID labels, zero auxiliary inverse heads, and zero EMA.
+### Paper 3 — [`Causal-JEPA`](https://github.com/michielkosters/causal-jepa) (Unified Main Package: `BACE` + DML Backdoor/Lag + Additive CRPS + `H-ACE + MaxReLU-Q`)
+
+```python
+from causal_jepa import causal_jepa_loss, macro_causal_jepa_loss, MaxReLUQuasimetricHead
+
+# One drop-in loss unifying MDP/POMDP, Cross-Fitted DML Backdoor/Lag, and M-particle Additive Smooth CRPS (V-stat)
+loss, metrics = causal_jepa_loss(
+    obs_enc, belief_enc, dyn_pred, readout, x_seq, a_seq,
+    t_anchor=t_anc, n_neg=31, lag=1,
+    mu_oof=mu_oof, std_oof=std_oof, alpha_dml=alpha,  # alpha = clip(R^2_OOF, 0, 1)
+)
+```
+
+> **Unified View:** **`Causal-JEPA`** (`michielkosters/causal-jepa`) is the unified drop-in implementation of all three papers: setting `belief_enc=None, lag=0, M=1, alpha_dml=0` reduces it to `ACE-JEPA` (Paper 1); enabling `belief_enc` recovers `BACE-JEPA` (Paper 2); enabling `alpha_dml` + `lag=1` + `M>1` Additive CRPS + `H-ACE + MaxReLU-Q` unlocks all four orthogonal axes.
 
 ---
 
 ## Verified Multi-Seed Results (Backed by Raw JSONs in Each Repo)
+
+### Paper 3 — [`Causal-JEPA`](https://github.com/michielkosters/causal-jepa) (Unified Magnum Opus, 3 Seeds, MPS & NVIDIA L4 GPU)
+
+| Benchmark (3 Seeds) | Key Baselines | **`Causal-JEPA` (Ours)** | Margin |
+| :--- | :--- | :--- | :---: |
+| **Policy Confounding + Camera Shake (`32²` RGB)** | `IDM`: orb `0.857`, shake `0.957`; `ACE`: `0.312 / 0.923` | $R^2_s{=}$**`0.998`**, orb **`0.096`**, shake **`0.478`**, OOD **`0.009`** | **`8.9×↓` orb · `2.9×↓` OOD** |
+| **Stochastic Pinball + 9× Orb (`32²` RGB)** | `ACE`: OffMan `0.968`, $H{=}4$ ED `0.817`; `WTA`: `0.165 / 0.909` | $R^2{=}$**`0.930`**, OffMan **`0.186`**, $H{=}4$ ED **`0.298`** | **`5.2×↓` vs ACE · `2.7×↓` $H{=}4$** |
+| **2-Wall S-Maze + Slow Distractors (`32²` RGB)** | `H-LeWM+Q`: `1.7%`; `Flat ACE+Q`: `0.0%` | $R^2{=}$**`0.962`**, 48-Roll **`0.850`**, **Plan `100.0%` (60/60)** | **`0% → 100%`** |
+| **Official Meta-World v3 (`224²` `DINOv2`, L4 GPU)** | 3-task mean CEM: `LeWM 0.109`, `A²-JEPA Off. 0.100` | **`ACE 0.080` / `Causal-JEPA 0.082`** (`window` **`2×`** better vs `A²`) | **`18–25%↓` 3-task CEM** |
+| **Official Meta-World v3 (`64²` CNN, 4 tasks + DAVIS)** | 4-task mean CEM: `LeWM 0.220`, `A²-JEPA Off. 0.204` | **`ACE 0.161` / `Causal-JEPA 0.166`** (wins all 4 tasks) | **`4.0×` ActCos (`window`)** |
+| **Real-World `DROID-100` (`224²` `DINOv2`, L4 GPU)** | `LeWM`: `-0.080` (`96.0` MSE); `A²-JEPA Off.`: `-0.059` (`776.6`) | **`ACE +0.209` (`1.17`) / `Causal-JEPA +0.140` (`1.81`)** | **`53–665×↓` 3-step MSE** |
 
 ### Paper 1 — [`ACE-JEPA`](https://github.com/michielkosters/ace-jepa) (Markovian MDPs: Tier 1 + Tier 2)
 
@@ -180,8 +220,15 @@ pip install git+https://github.com/michielkosters/causal-jepa.git
   year   = {2026},
   url    = {https://github.com/michielkosters/bace-jepa}
 }
+
+@misc{kosters2026causaljepa,
+  author = {Kosters, Michiel},
+  title  = {Causal-JEPA: Unifying State, History, Interventional Action, Stochastic Risk, and Hierarchical Planning in Decoder-Free World Models},
+  year   = {2026},
+  url    = {https://github.com/michielkosters/causal-jepa}
+}
 ```
 
 ## AI Assistance Disclosure
 
-Both papers and repositories—including literature synthesis, theoretical derivation, experimental implementation, adversarial refereeing, and manuscript drafting—were developed with the assistance of **Gemini Neon**, with all empirical results executed and verified on local Apple Silicon (MPS) and Google Colab Tesla T4 GPU hardware.
+All three papers and repositories—including literature synthesis, theoretical derivation, experimental implementation, adversarial refereeing, and manuscript drafting—were developed with the assistance of **Gemini Neon**, with all empirical results executed and verified on local Apple Silicon (MPS) and Google Colab Tesla T4 / NVIDIA L4 GPU hardware.
